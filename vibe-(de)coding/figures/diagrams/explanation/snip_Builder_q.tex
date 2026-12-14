@@ -1,0 +1,11 @@
+\begin{lstlisting}
+    def q(self, key):
+        """key: ('d', x, y) data or ('a', x, y) ancilla of plaquette (x, y)."""
+        if key not in self.qid:
+            i = len(self.qid)
+            self.qid[key] = i
+            kind, x, y = key
+            cx, cy = (2 * x, 2 * y) if kind == "d" else (2 * x + 1, 2 * y + 1)
+            self.c.append("QUBIT_COORDS", [i], [cx, cy])
+        return self.qid[key]
+\end{lstlisting}

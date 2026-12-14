@@ -1,0 +1,18 @@
+\begin{lstlisting}
+def region_stabilizers(x0, x1, y0, y1) -> list[Stab]:
+    inside = lambda q: x0 <= q[0] <= x1 and y0 <= q[1] <= y1
+    out = []
+    for x in range(x0 - 1, x1 + 1):
+        for y in range(y0 - 1, y1 + 1):
+            basis = "Z" if (x + y) % 2 == 0 else "X"
+            order = Z_ORDER if basis == "Z" else X_ORDER
+            data = tuple((x + dx, y + dy) if inside((x + dx, y + dy)) else None for dx, dy in order)
+            n = sum(q is not None for q in data)
+            if n == 4:
+                out.append(Stab(x, y, basis, data))
+            elif n == 2:
+                horiz_edge = y in (y0 - 1, y1)
+                if (horiz_edge and basis == "Z") or (not horiz_edge and basis == "X"):
+                    out.append(Stab(x, y, basis, data))
+    return out
+\end{lstlisting}

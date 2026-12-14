@@ -19,7 +19,9 @@ from dataclasses import dataclass, field
 
 import stim
 
-# CNOT schedule (offsets of data from plaquette lower-left corner), as in stim's generator.
+# CNOT schedule (offsets of data from plaquette lower-left corner). This is stim's generator schedule
+# with x and y exchanged: stim's rotated patch is the transpose of ours (its Z_L is a row, ours a column),
+# so hook errors stay perpendicular to the logical they could shorten (distance d; see test_mutations.py).
 X_ORDER = [(1, 1), (1, 0), (0, 1), (0, 0)]
 Z_ORDER = [(1, 1), (0, 1), (1, 0), (0, 0)]
 

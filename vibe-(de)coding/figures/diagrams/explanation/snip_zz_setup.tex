@@ -1,0 +1,16 @@
+\begin{lstlisting}
+r = rounds or d
+b = Builder(p)
+A, B = (0, d - 1), (d + 1, 2 * d)
+Y = (0, d - 1)
+sa, sb = region_stabilizers(*A, *Y), region_stabilizers(*B, *Y)
+sep = sa + sb
+sm = region_stabilizers(A[0], B[1], *Y)
+data_ab = _data(*A, *Y) + _data(*B, *Y)
+seam = [(d, y) for y in range(d)]
+data_m = data_ab + seam
+sep_by = {(s.x, s.y): s for s in sep}
+new_z = [s for s in sm if s.basis == "Z" and (s.x, s.y) not in sep_by]
+changed_x = [s for s in sm if s.basis == "X" and (s.x, s.y) in sep_by and s.support != sep_by[(s.x, s.y)].support]
+info = SurgeryInfo(d=d, rounds=(r, r, r))
+\end{lstlisting}

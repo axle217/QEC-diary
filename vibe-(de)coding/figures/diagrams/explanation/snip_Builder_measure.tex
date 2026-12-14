@@ -1,0 +1,8 @@
+\begin{lstlisting}
+    def measure(self, qs, basis) -> dict:
+        ids = self.dq(qs)
+        self.c.append("M" if basis == "Z" else "MX", ids, self.p or None)
+        out = {tuple(xy): self.nmeas + k for k, xy in enumerate(qs)}
+        self.nmeas += len(ids)
+        return out
+\end{lstlisting}

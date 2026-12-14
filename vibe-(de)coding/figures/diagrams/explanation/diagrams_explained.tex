@@ -8,6 +8,12 @@
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
+\usepackage{listings}
+\lstset{language=Python, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  frame=single, framerule=0.3pt, rulecolor=\color{black!30}, backgroundcolor=\color{black!3},
+  keywordstyle=\color{blue!60!black}, commentstyle=\color{green!40!black}, stringstyle=\color{red!50!black},
+  breaklines=true, showstringspaces=false, aboveskip=4pt, belowskip=4pt}
+\newcommand{\snip}[1]{\input{snip_#1.tex}}
 \setlist{itemsep=2pt,topsep=3pt}
 
 \newcommand{\fig}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox{0.8\linewidth}{\centering\small missing \texttt{#1}: regenerate the PNGs (Sec.~\ref{sec:regen})}}}}
@@ -44,7 +50,7 @@ file & what it is / how to open \\ \midrule
 \end{tabular}
 \end{center}
 
-The four \texttt{round\_*} files are stim's \texttt{detslice-with-ops} diagrams. Each panel shows the gates of one layer drawn at the qubits' positions, on top of the \emph{detecting regions} (Sec.~\ref{sec:detslice}). The timeline and round files are produced only for $d=3$; at $d=5$ they are too large to read. The \texttt{\_Z} and \texttt{\_X} files are the two variants of the experiment (Sec.~\ref{sec:exp}). They have the same qubits and gates and differ only in the initial and final basis and in the observables.
+The four \texttt{round\_*} files are stim's \texttt{detslice-with-ops} diagrams. Each panel shows the gates of one layer drawn at the qubits' positions, on top of the \emph{detecting regions} (Sec.~\ref{sec:detslice}). The timeline and round files are produced only for $d=3$; at $d=5$ they are too large to read. The \texttt{\_Z} and \texttt{\_X} files are the two variants of the experiment (Sec.~\ref{sec:exp}). They have the same qubits and the same syndrome-extraction gates. They differ in the basis of the initial reset and final readout (\texttt{R}/\texttt{M} vs.\ \texttt{RX}/\texttt{MX} on the patch data), in which checks get round-0 and final detectors (\Zc{} vs.\ \Xc{}), and in the observables.
 
 %======================================================================
 \section{The experiment in one page}\label{sec:exp}
@@ -124,7 +130,7 @@ Every round has the same 8-layer structure. The noise on each layer is listed in
 \begin{enumerate}[label=\textbf{Layer \arabic*}, leftmargin=*, start=1]
 \item ($8k{+}1$) \texttt{R} on every active ancilla (reset to $|0\rangle$). [\texttt{DEPOLARIZE1} on every active data qubit (``before-round'' data noise); \texttt{X\_ERROR} after each reset.]
 \item ($8k{+}2$) \texttt{H} on the \Xc{}-check ancillas only, which turns their $|0\rangle$ into $|{+}\rangle$. [\texttt{DEPOLARIZE1}]
-\item[\textbf{Layers 3--6}] ($8k{+}3..8k{+}6$) Four CNOT layers. \Xc{} ancilla $\to$ data (ancilla is control): the ancilla in $|{+}\rangle$ picks up the $X$ parity by phase kickback. Data $\to$ \Zc{} ancilla (ancilla is target): the ancilla accumulates the $Z$ parity. Each check touches its four corners in a fixed order, given as offsets from the plaquette's lower-left site: \Xc{}: \texttt{(1,1),(1,0),(0,1),(0,0)}; \Zc{}: \texttt{(1,1),(0,1),(1,0),(0,0)}, the same as stim's generator. This order (i) never uses a qubit twice in one layer and (ii) keeps the measured \Xc{} and \Zc{} checks commuting. It also (iii) makes the two-qubit ``hook'' error left behind by an ancilla fault halfway through point \emph{perpendicular} to the logical it could otherwise shorten, so the circuit distance stays $d$. Swapping the two orders drops the distance to 3 at $d=5$; \texttt{tests/test\_mutations.py} checks this. [\texttt{DEPOLARIZE2} on every CNOT pair]
+\item[\textbf{Layers 3--6}] ($8k{+}3..8k{+}6$) Four CNOT layers. \Xc{} ancilla $\to$ data (ancilla is control): the ancilla in $|{+}\rangle$ picks up the $X$ parity by phase kickback. Data $\to$ \Zc{} ancilla (ancilla is target): the ancilla accumulates the $Z$ parity. Each check touches its four corners in a fixed order, given as offsets from the plaquette's lower-left site: \Xc{}: \texttt{(1,1),(1,0),(0,1),(0,0)}; \Zc{}: \texttt{(1,1),(0,1),(1,0),(0,0)}. This is stim's generator schedule with $x$ and $y$ exchanged: stim's patch is the transpose of ours (its $Z_L$ is a row), so the same physics needs the transposed order (Appendix~\ref{app:mistakes}). This order (i) never uses a qubit twice in one layer and (ii) keeps the measured \Xc{} and \Zc{} checks commuting. It also (iii) makes the two-qubit ``hook'' error left behind by an ancilla fault halfway through point \emph{perpendicular} to the logical it could otherwise shorten, so the circuit distance stays $d$. Swapping the two orders drops the distance to 3 at $d=5$; \texttt{tests/test\_mutations.py} checks this. [\texttt{DEPOLARIZE2} on every CNOT pair]
 \setcounter{enumi}{6}
 \item ($8k{+}7$) \texttt{H} on the \Xc{}-check ancillas, rotating the $X$ parity back to $Z$. [\texttt{DEPOLARIZE1}]
 \item ($8k{+}8$) \texttt{M} on every ancilla, with outcome flip probability $p$. This is followed by the \texttt{DETECTOR} instructions of the round.
@@ -295,23 +301,142 @@ That is: round 0 only in the preparation basis, merge-first round without the se
 \item \textbf{$X$ variant.} The $X$ file has no red node-pair edges at all: every error that flips $X_AX_B$ is a boundary edge (40 pink nodes).
 \end{itemize}
 
+
+%======================================================================
+\section{From code to diagram: where each component comes from}\label{sec:code}
+
+Every snippet below is cut out of the current source by \texttt{scripts/audit\_explanation.py} (with Python's \texttt{ast}), so it always shows the code that produced the circuits. The same script checks the claims of this note against the circuits, the diagram files and stim itself; the results are in Table~\ref{tab:audit}.
+
+\subsection{Geometry: data qubits, check types, boundaries}
+\texttt{region\_stabilizers} enumerates every plaquette $(x,y)$ around a rectangle of data sites and keeps the ones described in Sec.~\ref{sec:qubits}:
+\begin{itemize}
+\item the \textbf{check type} rule, \texttt{"Z" if (x + y) \% 2 == 0};
+\item all \textbf{4-body} plaquettes;
+\item \textbf{2-body \Zc{}} plaquettes on the top/bottom edges and \textbf{2-body \Xc{}} plaquettes on the left/right edges.
+\end{itemize}
+The \texttt{data} tuple stores the corners in CNOT order, with \texttt{None} for a missing corner. This is why 2-body checks skip two of the four CNOT layers (Sec.~\ref{sec:crumble}). Calling it on $A$, $B$ and on the merged rectangle $[0,2d]$ gives the three check sets; the difference between them is exactly the seam change of Sec.~\ref{sec:qubits}.
+\snip{region_stabilizers}
+The CNOT order is the module constant below (Sec.~\ref{sec:round}). The audit compares it with stim's own generator (Appendix~\ref{app:mistakes}).
+\snip{orders}
+
+\subsection{Qubit indices and coordinates}
+\texttt{Builder.q} creates a qubit the first time it is used and emits its \texttt{QUBIT\_COORDS}:
+\begin{itemize}
+\item data qubit at $(2x,2y)$;
+\item ancilla at $(2x{+}1,2y{+}1)$.
+\end{itemize}
+The index is therefore the order of first use, which explains the index ranges of Sec.~\ref{sec:qubits}:
+\begin{itemize}
+\item patch data at the layer-0 reset ($A$ then $B$, column by column) $\to$ \texttt{q0}--\texttt{q17};
+\item the 16 separate-phase ancillas in round 0 $\to$ \texttt{q18}--\texttt{q33};
+\item the seam at its reset (layer 24) $\to$ \texttt{q34}--\texttt{q36};
+\item the new seam ancillas in the first merge round $\to$ \texttt{q37}--\texttt{q40}.
+\end{itemize}
+The extended \Xc{} checks keep their ancilla (\texttt{q25}, \texttt{q26}) because the key is the plaquette position, not its support.
+\snip{Builder_q}
+
+\subsection{Resets and measurements of data qubits}
+These produce layer 0 (\texttt{R}/\texttt{RX} + \texttt{X\_ERROR}/\texttt{Z\_ERROR}), the seam \texttt{RX} in layer 24, the split \texttt{MX} in layer 48 and the readout in layer 72. The returned dictionaries map qubit $\to$ absolute record index, which is what the detectors later reference.
+\snip{Builder_reset}
+\snip{Builder_measure}
+
+\subsection{One syndrome round = 8 layers}
+Each \texttt{c.append("TICK")} in \texttt{syndrome\_round} opens one layer. The eight \texttt{TICK}s produce layers $8k{+}1,\dots,8k{+}8$ of Sec.~\ref{sec:round}:
+\begin{itemize}
+\item[1:] \texttt{DEPOLARIZE1} on data, \texttt{R} + \texttt{X\_ERROR} on ancillas;
+\item[2:] \texttt{H} on \Xc{} ancillas;
+\item[3--6:] the loop \texttt{for k in range(4)}, with \Xc{} ancillas as control (\texttt{[a, dd]}) and \Zc{} ancillas as target (\texttt{[dd, a]});
+\item[7:] \texttt{H};
+\item[8:] \texttt{M}.
+\end{itemize}
+The noise lines are exactly the ``noise'' column of Table~\ref{tab:layersZ}.
+\snip{Builder_syndrome_round}
+
+\subsection{Detectors and observables}
+\begin{itemize}
+\item \texttt{Builder.detector} converts absolute record indices into stim's relative \texttt{rec[-n]} targets and attaches the coordinates $(2x{+}1,2y{+}1,t)$ used by the 3D match graph and the window decoder. \texttt{Builder.observable} does the same for \texttt{OBSERVABLE\_INCLUDE}.
+\item \texttt{\_round\_detectors} implements ``compare with the previous round'' and the round-0 rule (only the preparation basis).
+\item \texttt{\_final\_detectors} implements the readout rule (3 or 5 records).
+\item \texttt{\_split\_seam\_terms} supplies the two seam \texttt{MX} records of the 4-record split detectors.
+\end{itemize}
+\snip{Builder_detector}
+\snip{Builder_observable}
+\snip{_round_detectors}
+\snip{_final_detectors}
+\snip{_split_seam_terms}
+
+\subsection{The experiment, phase by phase}
+\paragraph{Setup.} \texttt{sep}, \texttt{sm}: check sets of the separate and the merged patch. \texttt{new\_z}: merged \Zc{} checks at positions with no separate-patch check, i.e.\ \texttt{q37}--\texttt{q40}. \texttt{changed\_x}: \Xc{} checks at the same position whose support changed, i.e.\ \texttt{q25}, \texttt{q26}.
+\snip{zz_setup}
+\paragraph{Phase 1 (layers 0--24).} Patch reset (layer 0), the optional logical flip of $B$ used only in the tests, and $d$ separate rounds.
+\snip{zz_phase1}
+\paragraph{Phase 2 (layers 24--48).} The seam \texttt{RX} lands in layer 24 because it is appended after the last separate round's \texttt{M}, before the next \texttt{TICK}. In the first merge round (\texttt{i == 0}) the \texttt{new\_z} checks are skipped (no detector); every other check, including \texttt{changed\_x}, is compared with \texttt{prev}. \texttt{first\_merge} keeps the records that become \texttt{ZZ\_merge}.
+\snip{zz_phase2}
+\paragraph{Phase 3 (layers 48--72).} Seam \texttt{MX} (layer 48), then $d$ rounds. In the first one the \texttt{changed\_x} detectors get the two extra seam records.
+\snip{zz_phase3}
+\paragraph{Readout and observables (layer 72).} Final data measurement, final detectors, and the observables of Table~\ref{tab:obsZ}/\ref{tab:obsX}.
+\snip{zz_final}
+
+\subsection{From circuits to diagram files}
+\texttt{scripts/m3\_surgery.py} writes the circuits at $p=0.001$:
+\snip{export}
+\texttt{scripts/m3\_diagrams.py} calls stim's renderers. The \texttt{TICKS\_PER\_ROUND = 8} slicing is what makes \texttt{round\_2-merge-first} cover layers 25--32 (the \texttt{Tick 25}--\texttt{Tick 32} panel labels; checked against the SVG).
+\snip{diagrams}
+
+\subsection{Is the explanation consistent with the code?}
+\begin{itemize}
+\item \textbf{Automated.} Table~\ref{tab:audit} lists 31 checks, all passing after the corrections in Appendix~\ref{app:mistakes}. They cover the circuit (layers, roles, detector counts and record counts, observables, determinism, distance, CNOT order vs.\ stim) and the drawings (timeline labels, $X$/$Z$ subscripts, stim's $y$ orientation, Crumble's import rules, glTF colours of all four match graphs).
+\item \textbf{By eye.} The visual statements about the detector slices were checked on the rendered PNGs in this document: white seam positions in layers 25--31, the full merged patch at layer 32, and black \texttt{R}/\texttt{M}, white \texttt{H} and pink noise boxes. So was the observation in the timeline crop.
+\item \textbf{Not checked.} How Crumble \emph{draws} detector and observable markers on screen. Only its import rules were checked, so Sec.~\ref{sec:crumble} says where they attach, not what they look like.
+\end{itemize}
+
 %======================================================================
 \section{Regenerating}\label{sec:regen}
-\begin{itemize}
-\item \texttt{make diagrams} rewrites the SVG/HTML files from \texttt{circuits/*.stim} (\texttt{scripts/m3\_diagrams.py}).
-\item \texttt{docker compose run --rm dev python scripts/diagram\_explanation.py} rewrites the generated tables \texttt{generated\_*.tex}.
-\item The PNGs in \texttt{img/} (gitignored) were rendered from the SVGs with \texttt{cairosvg} in a throwaway container (\texttt{scripts/}\allowbreak\texttt{render\_diagram\_pngs.py}). \texttt{make explanation} does all of this and compiles the PDF.
-\item Compile with \texttt{pdflatex diagrams\_explained.tex}, run twice for the table of contents.
-\end{itemize}
+\texttt{steps.sh} in this folder runs every step, in the order they were done: \texttt{bash steps.sh}, or \texttt{make explanation} from \texttt{vibe-(de)coding/}.
+\begin{enumerate}
+\item Build the project image.
+\item Export the circuits (\texttt{scripts/m3\_surgery.py}).
+\item Render stim's diagrams (\texttt{scripts/m3\_diagrams.py}).
+\item Generate the tables (\texttt{scripts/diagram\_explanation.py}).
+\item Run the audit and extract the snippets (\texttt{scripts/audit\_explanation.py}); this stops on any failed check.
+\item Render the SVGs to the PNGs in \texttt{img/}. This uses \texttt{cairosvg} in a throwaway \texttt{python:3.12-slim} container, because it is not in the project image (\texttt{scripts/render\_diagram\_pngs.py}).
+\item Run \texttt{pdflatex} twice on the host.
+\end{enumerate}
+Everything needed to compile is committed: the \texttt{.tex} sources, \texttt{generated\_*.tex}, \texttt{snip\_*.tex} and \texttt{img/*.png}. Compile byproducts (\texttt{.aux}, \texttt{.log}, \texttt{.out}, \texttt{.toc}) are gitignored.
 
 %======================================================================
 \clearpage
 \appendix
+\section{Mistakes in tex (and what they say about the code)}\label{app:mistakes}
+
+Writing this note and auditing it against the code (Sec.~\ref{sec:code}) found the following. \textbf{No mistake was found in the circuit itself.} Every error was in a \emph{statement about} the circuit. The circuit-level evidence:
+\begin{itemize}
+\item deterministic detectors and graphlike distance $d$ for all four exported circuits (Table~\ref{tab:audit});
+\item the noiseless logical behaviour and the deliberate-bug tests in \texttt{tests/test\_m3\_surgery.py} and \texttt{tests/test\_mutations.py}, which still pass;
+\item the agreement of the logical error rate with stim's generated memory circuit.
+\end{itemize}
+
+\begin{enumerate}[label=\textbf{T\arabic*.}, leftmargin=*]
+\item \textbf{``The CNOT order is the same as stim's generator'' was false.} It appeared in Sec.~\ref{sec:round} of the previous version, in a comment in \texttt{src/qecdec/surgery.py} and in \texttt{RESULTS.md}.
+  \begin{itemize}
+  \item \emph{What the audit found:} stim's \texttt{rotated\_memory\_z} uses offsets (centre $\to$ data) \texttt{(1,1), (-1,1), (1,-1), (-1,-1)} for its \Xc{} checks and \texttt{(1,1), (1,-1), (-1,1), (-1,-1)} for its \Zc{} checks. Those are \emph{our} \Zc{} and \Xc{} orders respectively, i.e.\ ours with $x\leftrightarrow y$.
+  \item \emph{Why:} stim's patch is the transpose of ours. Its $Z_L$ lies along a row ($y=1$), ours along a column ($x=0$). The hook rule (hook errors perpendicular to the logical they could shorten) therefore needs the transposed order.
+  \item \emph{Consequences for the code:} none. Our orders give distance $d$, and swapping them gives distance 3 at $d=5$ (\texttt{tests/test\_mutations.py}). The earlier ``validation against stim'' compared distances and error rates, which is correct, not the schedule.
+  \item \emph{Fixed:} the sentence in Sec.~\ref{sec:round}, the comment in \texttt{surgery.py} (now ``stim's generator schedule with $x$ and $y$ exchanged'') and \texttt{RESULTS.md}. The audit now checks the transposed relation and stim's $Z_L$ orientation.
+  \end{itemize}
+\item \textbf{Crumble markers at layers 8 and 32} (found while writing, fixed before the first committed version). A draft said the round-0 detector markers sit ``only on the \Zc{} ancillas'' and that the seam ancillas at layer 32 carry ``no detector''. Crumble attaches a detector to \emph{every} measurement it references, so the round-1 (and R4) comparison detectors also appear on those measurements. No code consequence.
+\item \textbf{``The \_Z and \_X files differ only in the basis and the observables''} (Sec.~1, previous version) was incomplete. They also differ in which checks get round-0 and final detectors (\texttt{\_round\_detectors(..., init\_basis)}, \texttt{\_final\_detectors(..., basis)}). Fixed. No code consequence.
+\end{enumerate}
+
+\paragraph{Mistakes in the checking tools.} The first audit run reported four Crumble checks as failed. The script searched only the part of the HTML \emph{before} the embedded circuit, but Crumble's code comes after it. This was fixed in \texttt{audit\_explanation.py}; Crumble itself was fine.
+
 \section{Generated tables (from \texttt{circuits/zz\_merge\_d3\_*.stim})}
 {\footnotesize\setlength{\tabcolsep}{3pt}
 \input{generated_d3_Z_rest.tex}
 \subsection*{$X$ variant: observable}
 \input{generated_d3_X_obs.tex}
+\section{Audit table}
+\input{generated_audit.tex}
 }
 
 \end{document}

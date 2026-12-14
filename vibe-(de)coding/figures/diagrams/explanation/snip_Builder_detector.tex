@@ -1,0 +1,6 @@
+\begin{lstlisting}
+    def detector(self, meas_indices, x, y, t=None):
+        t = self.round - 1 if t is None else t
+        recs = [stim.target_rec(i - self.nmeas) for i in sorted(meas_indices)]
+        self.c.append("DETECTOR", recs, [2 * x + 1, 2 * y + 1, t])
+\end{lstlisting}

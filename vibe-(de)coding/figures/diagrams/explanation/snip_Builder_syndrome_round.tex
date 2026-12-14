@@ -1,0 +1,38 @@
+\begin{lstlisting}
+    def syndrome_round(self, stabs: list[Stab], data_qubits) -> dict:
+        p, c = self.p, self.c
+        c.append("TICK")
+        if p:
+            c.append("DEPOLARIZE1", self.dq(data_qubits), p)
+        anc = [self.q(("a", s.x, s.y)) for s in stabs]
+        xanc = [self.q(("a", s.x, s.y)) for s in stabs if s.basis == "X"]
+        c.append("R", anc)
+        if p:
+            c.append("X_ERROR", anc, p)
+        c.append("TICK")
+        c.append("H", xanc)
+        if p:
+            c.append("DEPOLARIZE1", xanc, p)
+        for k in range(4):
+            c.append("TICK")
+            pairs = []
+            for s in stabs:
+                dq = s.data[k]
+                if dq is None:
+                    continue
+                a, dd = self.q(("a", s.x, s.y)), self.q(("d",) + dq)
+                pairs += [a, dd] if s.basis == "X" else [dd, a]
+            c.append("CX", pairs)
+            if p:
+                c.append("DEPOLARIZE2", pairs, p)
+        c.append("TICK")
+        c.append("H", xanc)
+        if p:
+            c.append("DEPOLARIZE1", xanc, p)
+        c.append("TICK")
+        c.append("M", anc, p or None)
+        out = {(s.x, s.y): self.nmeas + k for k, s in enumerate(stabs)}
+        self.nmeas += len(anc)
+        self.round += 1
+        return out
+\end{lstlisting}

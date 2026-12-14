@@ -3,7 +3,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
-# diagram explanation: commit only the LaTeX sources and the compiled PDF
-figures/diagrams/explanation/*
-!figures/diagrams/explanation/*.tex
-!figures/diagrams/explanation/*.pdf
+# diagram explanation: commit everything needed to compile (tex, generated tex, img/*.png, steps.sh, pdf),
+# ignore only the LaTeX byproducts
+figures/diagrams/explanation/*.aux
+figures/diagrams/explanation/*.log
+figures/diagrams/explanation/*.out
+figures/diagrams/explanation/*.toc
+figures/diagrams/explanation/*.synctex.gz
+figures/diagrams/explanation/*.fls
+figures/diagrams/explanation/*.fdb_latexmk

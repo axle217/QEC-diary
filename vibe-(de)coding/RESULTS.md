@@ -80,7 +80,7 @@ The ~50–100× gap is Python interpreter overhead against a C++ sparse-blossom 
 - **Geometry.**
   - Data qubits sit at integer (x, y). Plaquette (x, y) acts on the four qubits at its corners. It is Z-type if x + y is even.
   - Top and bottom boundaries carry 2-body Z checks; left and right boundaries carry 2-body X checks. So Z_L is a column and X_L is a row.
-- **Schedule.** The CNOT order matches stim's generator, which orients hook errors perpendicular to the logical each check type protects.
+- **Schedule.** The CNOT order is stim's generator order with x and y exchanged. stim's patch is the transpose of this one (its Z_L is a row, here a column), so the hook errors are oriented the same way relative to the logicals: perpendicular to the logical each check type protects.
 - **Validation.** A single-patch memory experiment built with this generator has the same graphlike circuit distance (d, for d = 3, 5, both bases) as stim's generated circuit. Its LER at d = 3, p = 0.6% agrees with stim's within statistics (2000 errors each).
 
 **The experiment**, d rounds per phase:

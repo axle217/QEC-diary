@@ -1,0 +1,13 @@
+\begin{lstlisting}
+# Phase 3: split (MX on seam) and separate rounds.
+seam_mx = b.measure(seam, "X")
+for i in range(r):
+    cur = b.syndrome_round(sep, data_ab)
+    for s in sep:
+        k = (s.x, s.y)
+        extra = []
+        if i == 0 and s.basis == "X" and any(c.x == s.x and c.y == s.y for c in changed_x):
+            extra = _split_seam_terms(seam_mx, seam, next(c for c in changed_x if (c.x, c.y) == k))
+        b.detector([cur[k], prev[k]] + extra, s.x, s.y)
+    prev = cur
+\end{lstlisting}

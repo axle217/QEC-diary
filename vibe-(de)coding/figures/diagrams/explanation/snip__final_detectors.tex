@@ -1,0 +1,6 @@
+\begin{lstlisting}
+def _final_detectors(b: Builder, stabs, last, final, basis):
+    for s in stabs:
+        if s.basis == basis:
+            b.detector([last[(s.x, s.y)]] + [final[q] for q in s.support], s.x, s.y, t=b.round)
+\end{lstlisting}

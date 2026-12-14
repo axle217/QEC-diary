@@ -1,0 +1,20 @@
+\begin{lstlisting}
+# Phase 2: merge.
+b.reset(seam, "X")
+m0 = b.round
+first_merge = None
+for i in range(r):
+    cur = b.syndrome_round(sm, data_m)
+    for s in sm:
+        k = (s.x, s.y)
+        if i > 0:
+            b.detector([cur[k], prev[k]], s.x, s.y)
+        elif s in new_z:
+            continue  # random: individual outcome of the joint Z_A Z_B measurement
+        elif k in prev:
+            b.detector([cur[k], prev[k]], s.x, s.y)  # unchanged, or 2-body X -> 4-body X (seam |+>)
+    if i == 0:
+        first_merge = cur
+    prev = cur
+info.merge_round_range = (m0, b.round)
+\end{lstlisting}

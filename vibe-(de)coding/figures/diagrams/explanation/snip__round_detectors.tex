@@ -1,0 +1,11 @@
+\begin{lstlisting}
+def _round_detectors(b: Builder, stabs, cur, prev, init_basis=None):
+    """Compare each stabilizer with its previous value; at the first round only init_basis ones."""
+    for s in stabs:
+        k = (s.x, s.y)
+        if prev is None:
+            if s.basis == init_basis:
+                b.detector([cur[k]], s.x, s.y)
+        elif k in prev:
+            b.detector([cur[k], prev[k]], s.x, s.y)
+\end{lstlisting}

@@ -1,0 +1,11 @@
+\begin{lstlisting}
+# Phase 1: separate patches.
+b.reset(data_ab, basis)
+if flip_b:
+    b.apply_x(_data(*B, *Y))  # X on every data qubit of B: X_L on an odd-weight row, stabilizers even
+prev = None
+for _ in range(r):
+    cur = b.syndrome_round(sep, data_ab)
+    _round_detectors(b, sep, cur, prev, basis)
+    prev = cur
+\end{lstlisting}

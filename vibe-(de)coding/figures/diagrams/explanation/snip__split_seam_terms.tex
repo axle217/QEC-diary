@@ -1,0 +1,5 @@
+\begin{lstlisting}
+def _split_seam_terms(seam_mx: dict, seam, merged_x: Stab) -> list:
+    """Seam MX records that turn a merged 4-body X check into the restored 2-body one."""
+    return [seam_mx[q] for q in seam if q in merged_x.support]
+\end{lstlisting}

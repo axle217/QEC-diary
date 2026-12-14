@@ -1,0 +1,7 @@
+\begin{lstlisting}
+    def reset(self, qs, basis):
+        ids = self.dq(qs)
+        self.c.append("R" if basis == "Z" else "RX", ids)
+        if self.p:
+            self.c.append("X_ERROR" if basis == "Z" else "Z_ERROR", ids, self.p)
+\end{lstlisting}

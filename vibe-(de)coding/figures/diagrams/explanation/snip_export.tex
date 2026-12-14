@@ -1,0 +1,6 @@
+\begin{lstlisting}
+    for d in (3, 5):
+        for basis in ("Z", "X"):
+            c, info = zz_merge_experiment(d, P, basis=basis)
+            (ROOT / "circuits" / f"zz_merge_d{d}_{basis}_p{P}.stim").write_text(str(c))
+\end{lstlisting}

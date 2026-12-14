@@ -1,0 +1,5 @@
+\begin{lstlisting}
+    def observable(self, meas_indices, k):
+        recs = [stim.target_rec(i - self.nmeas) for i in sorted(meas_indices)]
+        self.c.append("OBSERVABLE_INCLUDE", recs, k)
+\end{lstlisting}

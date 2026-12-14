@@ -1,0 +1,20 @@
+\begin{lstlisting}
+info.zz_meas = [first_merge[(s.x, s.y)] for s in new_z]
+
+# Final readout.
+final = b.measure(data_ab, basis)
+_final_detectors(b, sep, prev, final, basis)
+if basis == "Z":
+    obs = {
+        "ZZ_merge": [first_merge[(s.x, s.y)] for s in new_z],
+        "Z_A": [final[(A[0], y)] for y in range(d)],
+        "Z_B": [final[(B[0], y)] for y in range(d)],
+    }
+else:
+    obs = {"XX": [final[(x, 0)] for x in [*range(A[0], A[1] + 1), *range(B[0], B[1] + 1)]] + [seam_mx[(d, 0)]]}
+for k, (name, ms) in enumerate(obs.items()):
+    b.observable(ms, k)
+    info.observables.append(name)
+    info.obs_meas.append(ms)
+return b.c, info
+\end{lstlisting}
