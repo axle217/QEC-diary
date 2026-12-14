@@ -7,7 +7,7 @@ Run everything from `vibe-(de)coding/` via `docker compose run --rm dev <cmd>` (
 | M0 env | DONE (2/2 tests) | decoder-m0-done |
 | M1 baseline | DONE (7/7 tests) | decoder-m1-done |
 | M2 union-find | DONE (12/12 tests) | decoder-m2-done |
-| M3 lattice surgery | TODO | |
+| M3 lattice surgery | DONE (17/17 tests) | decoder-m3-done |
 | M4 windowed decoding | TODO | |
 | M5 comparison + write-up | TODO | |
 
@@ -17,7 +17,8 @@ Run everything from `vibe-(de)coding/` via `docker compose run --rm dev <cmd>` (
 - Docker is rootless here: container root == host uid, so compose has no `user:` override.
 - M1 (2M shots / 1000 errors cap): crossings p*(3,5)=0.63%, p*(5,7)=0.76%, p*(3,7)=0.71%. LER is per shot (d rounds). `figures/m1_threshold.png`, `figures/m1_stats.csv`.
 - M2: pure-Python weighted UF (event-driven growth, half-edge rates, BFS-forest peeling), `^` components split into independent edges. UF/PM LER ratio 0.9-1.33 over d=3,5,7, p=0.3-1.2% (300-error caps). Decode time (1 thread): UF 5/42/200 us vs PM 0.1/0.8/2.6 us per shot at d=3/5/7, p=0.3%. `figures/m2_*`.
+- M3: own rotated-code generator (`surgery.py`), validated vs stim's generated circuit (same graphlike distance, LER within stat. error). ZZ merge hand-built: A=[0,d-1], seam x=d in |+>, B=[d+1,2d]; d rounds per phase (separate/merged/split). Observables: Z-basis {ZZ_merge, Z_A, Z_B}; X-basis {X_A X_B}. Graphlike distance = d for d=3,5. Circuits in `circuits/`, layout `figures/m3_layout.png`. tqec not used.
 - Logs go to `logs/` (gitignored).
 
 ## Next step
-M3: hand-built ZZ lattice-surgery merge circuit (d=3,5), determinism tests.
+M4: PyMatching full-graph vs sliding-window on the merge; UF on the merge.
