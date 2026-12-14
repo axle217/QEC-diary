@@ -1,0 +1,317 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+
+\newcommand{\fig}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox{0.8\linewidth}{\centering\small missing \texttt{#1}: regenerate the PNGs (Sec.~\ref{sec:regen})}}}}
+\newcommand{\Xc}{\textcolor{red!70!black}{X}}
+\newcommand{\Zc}{\textcolor{blue!70!black}{Z}}
+
+\title{Reading the stim diagrams of the $Z_AZ_B$ lattice-surgery merge\\[2pt]
+\large\texttt{figures/diagrams/*.svg, *.html}}
+\date{}
+
+\emergencystretch=3em
+\begin{document}
+\maketitle
+
+\noindent This note explains every file in \texttt{figures/diagrams/}. It covers which qubits are data and which are ancillas, which stabilizer each ancilla measures, where the logical operators live, and what operation is applied in every layer. All tables marked \emph{generated} are parsed directly from the exported \texttt{circuits/*.stim} files by \texttt{scripts/diagram\_explanation.py}. Statements about how stim and Crumble draw things were checked against the files themselves (SVG labels, the glTF model embedded in the 3D viewer, and Crumble's import code), not taken from memory.
+
+\tableofcontents
+
+%======================================================================
+\section{The files}
+
+\begin{center}\small
+\begin{tabular}{p{0.36\linewidth}p{0.56\linewidth}}
+\toprule
+file & what it is / how to open \\ \midrule
+\texttt{zz\_merge\_d\{3,5\}\_\{Z,X\}\_}\allowbreak\texttt{p0.001\_crumble.html} & The whole circuit loaded into \emph{Crumble}, stim's browser-based circuit editor. Step through it one layer (= one \texttt{TICK}) at a time. Open in a browser. \\
+\texttt{\ldots\_matchgraph3d.html} & 3D model of the \emph{decoding graph} (detector error model): detectors are nodes, error mechanisms are edges, and time is the third axis. It uses three.js loaded from \texttt{unpkg.com}, so it needs an internet connection. \\
+\texttt{zz\_merge\_d3\_\{Z,X\}\_}\allowbreak\texttt{p0.001\_timeline.svg} & Gate timeline of the full experiment. One horizontal wire per qubit; time runs left to right. \\
+\texttt{\ldots\_round\_1-separate.svg} & One syndrome round (8 layers) of the \emph{separate} phase: last round before the merge, layers 17--24. \\
+\texttt{\ldots\_round\_2-merge-first.svg} & First round of the \emph{merged} patch, layers 25--32. \\
+\texttt{\ldots\_round\_2-merge-last.svg} & Last merged round, layers 41--48, which ends with the split. \\
+\texttt{\ldots\_round\_3-split-first.svg} & First round after the split, layers 49--56. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The four \texttt{round\_*} files are stim's \texttt{detslice-with-ops} diagrams. Each panel shows the gates of one layer drawn at the qubits' positions, on top of the \emph{detecting regions} (Sec.~\ref{sec:detslice}). The timeline and round files are produced only for $d=3$; at $d=5$ they are too large to read. The \texttt{\_Z} and \texttt{\_X} files are the two variants of the experiment (Sec.~\ref{sec:exp}). They have the same qubits and gates and differ only in the initial and final basis and in the observables.
+
+%======================================================================
+\section{The experiment in one page}\label{sec:exp}
+
+Two distance-$d$ rotated surface-code patches $A$ and $B$ sit side by side, separated by one column of \emph{seam} data qubits. The circuit has three phases of $r=d$ syndrome rounds each:
+
+\begin{enumerate}
+\item \textbf{Separate.} Prepare $A,B$ in $|0\rangle|0\rangle$ ($Z$ variant) or $|{+}\rangle|{+}\rangle$ ($X$ variant). Measure the stabilizers of each patch for $d$ rounds.
+\item \textbf{Merge.} Prepare the seam in $|{+}\rangle$ (\texttt{RX}). Measure the stabilizers of the single $(2d{+}1)\times d$ merged patch for $d$ rounds. The new $Z$ checks straddling the seam have random individual outcomes. Their product equals the logical $Z_AZ_B$, so measuring them \emph{is} the lattice-surgery measurement.
+\item \textbf{Split.} Measure the seam in the $X$ basis (\texttt{MX}). Measure the stabilizers of the separate patches for $d$ more rounds, then read out every data qubit ($Z$ or $X$ basis).
+\end{enumerate}
+
+\paragraph{Layers.} Every syndrome round is exactly 8 layers (\texttt{TICK}s). Layer 0 is initialisation; round $k$ occupies layers $8k{+}1,\dots,8k{+}8$. For $d=3$:
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+layers & rounds & content \\ \midrule
+0 & -- & reset of the 18 patch data qubits \\
+1--24 & R0--R2 & separate patches (16 checks); layer 24 also resets the seam in $X$ \\
+25--48 & R3--R5 & merged patch (20 checks); layer 48 also measures the seam in $X$ (= split) \\
+49--72 & R6--R8 & separate patches; layer 72 also measures all data qubits \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{Qubits, stabilizers and logical operators}\label{sec:qubits}
+
+\paragraph{Coordinates.} Every diagram places qubits at their stim coordinates (\texttt{QUBIT\_COORDS}).
+\begin{itemize}
+\item \textbf{Data qubits} sit at even coordinates $(2x,2y)$, where $(x,y)$ is the lattice site.
+\item \textbf{Ancilla qubits} sit at odd coordinates $(2x{+}1,2y{+}1)$, at the centre of the plaquette whose lower-left data site is $(x,y)$.
+\item \textbf{Check type.} A plaquette is a \Zc{} check if $x+y$ is even and an \Xc{} check otherwise.
+\item \textbf{Layout for $d=3$.} Patch $A$ is at $2x\in\{0,2,4\}$, the seam at $2x=6$, and patch $B$ at $2x\in\{8,10,12\}$, all with $2y\in\{0,2,4\}$.
+\end{itemize}
+stim's SVGs and Crumble draw the $y$ axis \emph{downwards}, while \texttt{figures/m3\_layout.png} (matplotlib) draws it upwards. The two pictures are therefore mirror images top-to-bottom.
+
+\paragraph{Index ranges ($d=3$).} The qubit numbers below are the \texttt{q} labels in the timeline and the indices in Crumble:
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\texttt{q0}--\texttt{q8} & data of patch $A$ (column-major: \texttt{q0,q1,q2} = column $2x=0$) \\
+\texttt{q9}--\texttt{q17} & data of patch $B$ \\
+\texttt{q18}--\texttt{q33} & ancillas of the 16 checks of the separate patches (also used while merged) \\
+\texttt{q34}--\texttt{q36} & seam data (idle until layer 24, measured at layer 48) \\
+\texttt{q37}--\texttt{q40} & ancillas of the 4 new seam \Zc{} checks (merge rounds only) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Stabilizer vs.\ ancilla.} A \emph{stabilizer} (check) is the Pauli operator on data qubits, e.g.\ $Z_{q4}Z_{q1}Z_{q3}Z_{q0}$. Its \emph{ancilla} is the extra qubit at the plaquette centre that measures that operator each round. In the round diagrams the coloured plaquette polygons are the stabilizers (more precisely, detecting regions, Sec.~\ref{sec:detslice}). The dots at plaquette centres are the ancillas. Table~\ref{tab:qubits} lists every qubit; for each ancilla it gives its check type and the data qubits it couples to, in CNOT order.
+
+\paragraph{What changes at the seam.} Two kinds of checks change when the patches merge.
+\begin{itemize}
+\item \textbf{New \Zc{} checks} (\texttt{q37}--\texttt{q40}). These are $d{-}1=2$ four-body checks plus one two-body check at the top and one at the bottom. They exist only during the merge.
+\item \textbf{Extended \Xc{} checks} (\texttt{q25}, \texttt{q26} for $d=3$). The 2-body boundary \Xc{} checks of $A$ and $B$ that face the seam become 4-body checks while merged. Table~\ref{tab:qubits} shows both supports, e.g.\ \texttt{q25}: $\{8,7\}\to\{36,35,8,7\}$.
+\end{itemize}
+
+\paragraph{Logical operators.} Logical operators never appear as gates. They appear only as \texttt{OBSERVABLE\_INCLUDE} annotations (Table~\ref{tab:obsZ}, Table~\ref{tab:obsX}) and as red edges in the match graph (Sec.~\ref{sec:matchgraph}).
+\begin{itemize}
+\item $Z_A$ is $Z$ on the column $2x=0$ (\texttt{q0,q1,q2}); $Z_B$ is $Z$ on the column $2x=8$ (\texttt{q9,q10,q11}).
+\item $X_A$ and $X_B$ are $X$ on the row $2y=0$ of each patch.
+\item \texttt{L0} of the $Z$ variant (\texttt{ZZ\_merge}) is the parity of the four new seam-check measurements in the first merge round (layer 32), which equals $Z_AZ_B$.
+\item \texttt{L0} of the $X$ variant is $X_AX_B$ (row $2y=0$ of both patches at the final readout) times the seam qubit \texttt{q34} measured at the split. That product is the merged logical $X$ carried through the split.
+\end{itemize}
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\input{generated_d3_Z_qubits.tex}
+}
+
+%======================================================================
+\section{One syndrome round, layer by layer}\label{sec:round}
+
+Every round has the same 8-layer structure. The noise on each layer is listed in brackets (strength $p=0.001$ in the exported files).
+
+\begin{enumerate}[label=\textbf{Layer \arabic*}, leftmargin=*, start=1]
+\item ($8k{+}1$) \texttt{R} on every active ancilla (reset to $|0\rangle$). [\texttt{DEPOLARIZE1} on every active data qubit (``before-round'' data noise); \texttt{X\_ERROR} after each reset.]
+\item ($8k{+}2$) \texttt{H} on the \Xc{}-check ancillas only, which turns their $|0\rangle$ into $|{+}\rangle$. [\texttt{DEPOLARIZE1}]
+\item[\textbf{Layers 3--6}] ($8k{+}3..8k{+}6$) Four CNOT layers. \Xc{} ancilla $\to$ data (ancilla is control): the ancilla in $|{+}\rangle$ picks up the $X$ parity by phase kickback. Data $\to$ \Zc{} ancilla (ancilla is target): the ancilla accumulates the $Z$ parity. Each check touches its four corners in a fixed order, given as offsets from the plaquette's lower-left site: \Xc{}: \texttt{(1,1),(1,0),(0,1),(0,0)}; \Zc{}: \texttt{(1,1),(0,1),(1,0),(0,0)}, the same as stim's generator. This order (i) never uses a qubit twice in one layer and (ii) keeps the measured \Xc{} and \Zc{} checks commuting. It also (iii) makes the two-qubit ``hook'' error left behind by an ancilla fault halfway through point \emph{perpendicular} to the logical it could otherwise shorten, so the circuit distance stays $d$. Swapping the two orders drops the distance to 3 at $d=5$; \texttt{tests/test\_mutations.py} checks this. [\texttt{DEPOLARIZE2} on every CNOT pair]
+\setcounter{enumi}{6}
+\item ($8k{+}7$) \texttt{H} on the \Xc{}-check ancillas, rotating the $X$ parity back to $Z$. [\texttt{DEPOLARIZE1}]
+\item ($8k{+}8$) \texttt{M} on every ancilla, with outcome flip probability $p$. This is followed by the \texttt{DETECTOR} instructions of the round.
+\end{enumerate}
+
+\paragraph{Detectors.} A detector is a parity of measurement outcomes that is deterministic without noise. Each of the rules below is visible in the timeline as \texttt{D$n$ = rec[$a$]*rec[$b$]\ldots}.
+\begin{itemize}
+\item \textbf{Usual rule.} Each check is compared with its own outcome in the previous round (2 records).
+\item \textbf{Round 0 (layer 8).} Only the checks in the preparation basis are deterministic. In the $Z$ variant those are the 8 \Zc{} checks (1 record each); the \Xc{} checks get no detector.
+\item \textbf{First merge round (layer 32).} The 4 new seam \Zc{} checks get \emph{no} detector, because their first outcome is random. The extended \Xc{} checks compare their new 4-body value with the old 2-body value; this works because the seam is in $|{+}\rangle$. Hence 16 detectors instead of 20.
+\item \textbf{First round after the split (layer 56).} Each restored 2-body \Xc{} check compares with (last 4-body value) $\oplus$ (the two seam \texttt{MX} outcomes from layer 48), giving 4 records.
+\item \textbf{Final readout (layer 72).} Each \Zc{} check ($Z$ variant) or \Xc{} check ($X$ variant) is compared with the product of the data measurements on its support: 3 records for a 2-body check, 5 for a 4-body check.
+\end{itemize}
+Each detector carries coordinates $(x,y,t)$: the ancilla position and the round index $t$. The final-readout detectors have $t=3d$. These coordinates place the nodes in the 3D match graph and define the time windows of the sliding-window decoder.
+
+\paragraph{Phase-specific layers.}
+\begin{itemize}
+\item \textbf{Layer 0:} \texttt{R} on the 18 patch data qubits ($Z$ variant) or \texttt{RX} ($X$ variant).
+\item \textbf{Layer 24:} besides the round's measurement, \texttt{RX} on the 3 seam qubits (with \texttt{Z\_ERROR}).
+\item \textbf{Layer 48:} besides the round's measurement, \texttt{MX} on the seam (the split).
+\item \textbf{Layer 72:} besides the round's measurement, \texttt{M} (or \texttt{MX}) on all 18 patch data qubits, then the final detectors and the \texttt{OBSERVABLE\_INCLUDE}s.
+\end{itemize}
+The complete layer table is Table~\ref{tab:layersZ}; the exact CNOT pairs are in Tables~\ref{tab:cx0}--\ref{tab:cx3}.
+
+%======================================================================
+\section{Crumble (\texttt{*\_crumble.html}), layer by layer}\label{sec:crumble}
+
+\paragraph{What Crumble shows.}
+\begin{itemize}
+\item \textbf{Layers.} Crumble draws one layer at a time on a 2D grid. Qubits sit at their \texttt{QUBIT\_COORDS}, so data qubits are on the even grid and ancillas at plaquette centres. A layer in Crumble is the set of operations between two \texttt{TICK}s, so \emph{Crumble layer $n$ = layer $n$ of this note}.
+\item \textbf{Controls,} as labelled in the page: \textbf{e} next layer, \textbf{q} previous layer, \textbf{t} / \textbf{shift+t} rotate the view by $45^\circ$ (handy for a rotated code), \textbf{L} set the timeline focus. ``Show Import/Export'' shows the circuit as stim text; ``Read the manual'' links to Crumble's documentation.
+\item \textbf{Noise is dropped.} Crumble's import code discards every noise instruction (\texttt{DEPOLARIZE1/2}, \texttt{X\_ERROR}, \texttt{Z\_ERROR}, \ldots) and the flip-probability argument of \texttt{M}/\texttt{MX}. So Crumble shows the \emph{noiseless} circuit, i.e.\ the ``gates'' column of Table~\ref{tab:layersZ}.
+\item \textbf{Detectors and observables.} Crumble keeps \texttt{DETECTOR} and \texttt{OBSERVABLE\_INCLUDE}, but attaches each record they reference to the layer and qubit of \emph{that measurement}. So detector and observable markers appear on measured qubits in measurement layers (8, 16, \ldots, 72), not where the instruction was written. A detector comparing two rounds therefore shows up in both rounds' measurement layers.
+\end{itemize}
+
+\paragraph{Walkthrough of \texttt{zz\_merge\_d3\_Z\_p0.001\_crumble.html}.}
+\begin{description}[leftmargin=1.2cm,style=nextline]
+\item[0] Reset of the 18 data qubits of $A$ and $B$. The seam column (\texttt{q34}--\texttt{q36}) and all ancillas are idle.
+\item[1--8] Round R0, exactly as in Sec.~\ref{sec:round}:
+  \begin{itemize}
+  \item 1: reset of the 16 ancillas \texttt{q18}--\texttt{q33};
+  \item 2: \texttt{H} on the 8 \Xc{} ancillas;
+  \item 3--6: 12 CNOTs per layer. The 2-body boundary checks skip the layers where their missing corner would be, which is why there are fewer than 16 CNOTs;
+  \item 7: \texttt{H} on the \Xc{} ancillas;
+  \item 8: measure the 16 ancillas. Only the 8 \Zc{} ancillas carry round-0 detectors; the \Xc{} outcomes are random in round 0. All 16 also carry markers of the round-1 detectors, which compare round 1 with these outcomes.
+  \end{itemize}
+\item[9--24] Rounds R1, R2: the same 8 layers. In layer 24 the seam qubits \texttt{q34}--\texttt{q36} are reset in $X$ (\texttt{RX}); they now join the code.
+\item[25--32] First merged round R3. Layer 25 resets 20 ancillas: the 16 old ones plus \texttt{q37}--\texttt{q40} at the seam. Layers 27--30 have 16 CNOTs each:
+  \begin{itemize}
+  \item the seam qubits now interact with the new \Zc{} ancillas and with the extended \Xc{} ancillas \texttt{q25}, \texttt{q26};
+  \item the left and right outer boundaries are unchanged.
+  \end{itemize}
+  Layer 32 measures all 20 ancillas. \texttt{q37}--\texttt{q40} carry the \texttt{L0} (\texttt{ZZ\_merge}) observable marker. Their only detector markers come from the next round's comparison detectors (R4 vs.\ R3): no detector ends on them in this round.
+\item[33--48] Merged rounds R4, R5. Now every check, including the seam \Zc{} checks, is compared with the previous round. In layer 48 the seam is measured in $X$ (\texttt{MX}); this is the split.
+\item[49--56] First round after the split, R6: 16 ancillas again. \texttt{q37}--\texttt{q40} are never used again. The detectors of \texttt{q25}, \texttt{q26} reference the seam \texttt{MX} outcomes of layer 48.
+\item[57--72] R7, R8. Layer 72 also measures all 18 data qubits. The final detectors and the observables \texttt{L1} ($Z_A$: \texttt{q0,q1,q2}) and \texttt{L2} ($Z_B$: \texttt{q9,q10,q11}) attach here.
+\end{description}
+The $X$ variant is identical except for three things. Layers 0 and 72 use \texttt{RX}/\texttt{MX} on the data. Round-0 and final detectors sit on the \Xc{} checks. Its single observable \texttt{L0} attaches to \texttt{q34} at layer 48 and to row $2y=0$ of both patches at layer 72 (Table~\ref{tab:obsX}). The $d=5$ Crumble files follow the same pattern with 5 rounds per phase (layers $8k{+}1..8k{+}8$, seam reset at layer 40, split at layer 80, readout at layer 120).
+
+%======================================================================
+\section{Timeline (\texttt{*\_timeline.svg})}\label{sec:timeline}
+
+\begin{itemize}
+\item \textbf{Wires.} One horizontal wire per qubit, labelled \texttt{q$n$} with \texttt{COORDS($x$,$y$)}, ordered by index from top to bottom. That gives data of $A$ and $B$ on top, then the 16 ancillas, the 3 seam qubits and the 4 seam-check ancillas at the bottom. Time runs left to right. Consecutive gates are packed tightly, so the horizontal position is not proportional to the layer number.
+\item \textbf{Gate symbols:} \texttt{R} (reset in $Z$), \texttt{R} with subscript $X$ (reset in $X$), \texttt{H}, CNOT as a vertical line with a filled dot on the control and $\oplus$ on the target, \texttt{M} / \texttt{M} with subscript $X$. Each measurement is labelled with the absolute record index it writes, \texttt{rec[$n$]}.
+\item \textbf{Noise:} pink boxes, \texttt{DEP} with subscript 1 or 2, \texttt{ERR} with subscript $X$ or $Z$, with the probability (\texttt{0.001}) in red.
+\item \textbf{Annotations:} grey \texttt{DETECTOR} boxes next to the measurements they close, with text \texttt{D$n$ = rec[$a$]*rec[$b$]\ldots} and \texttt{coords=($x$,$y$,$t$)}. The \texttt{OBS\_INCLUDE($k$)} boxes read \texttt{L$k$ *= rec[\ldots]}. The record counts listed in Table~\ref{tab:layersZ} are exactly what these boxes show: 134 two-record detectors, 8 one-record, 2 four-record, 4 three-record and 4 five-record.
+\end{itemize}
+
+\begin{center}
+\fig{img/timeline_start.png}{\linewidth}\\[1pt]
+{\small Start of \texttt{zz\_merge\_d3\_Z\_p0.001\_timeline.svg}: reset of the data (top 18 wires), then round R0 (diagonal CNOT staircases), measurement and detectors.}\\[6pt]
+\fig{img/timeline_merge_start.png}{\linewidth}\\[1pt]
+{\small Middle of the timeline. The measurement column is layer 32, the end of the first merge round: the bottom four wires (\texttt{q37}--\texttt{q40}, new seam \Zc{} ancillas) are measured but have \emph{no} \texttt{DETECTOR} box, while the 16 old ancillas do. The three wires above them are the seam data, now taking part in CNOTs.}
+\end{center}
+
+%======================================================================
+\section{Detector slices (\texttt{*\_round\_*.svg})}\label{sec:detslice}
+
+\paragraph{What is drawn.} Each file has 8 panels, labelled \texttt{Tick $n$}, one per layer of one round.
+\begin{itemize}
+\item \textbf{Operations.} Each panel shows the operations of that layer at the qubit positions:
+  \begin{itemize}
+  \item black boxes \texttt{R}, \texttt{M} and white \texttt{H};
+  \item CNOTs as dot--$\oplus$ pairs;
+  \item pink \texttt{DEP}/\texttt{ERR} noise boxes.
+  \end{itemize}
+\item \textbf{Detecting regions.} Underneath are the detecting regions of all detectors, taken at the tick \emph{after} the layer's operations (stim's definition for this diagram type).
+\item \textbf{Colours} follow stim's convention $X,Y,Z = $ red, green, blue.
+\end{itemize}
+
+\paragraph{Detecting region.} The detecting region of a detector, at a given moment, is the set of single-qubit Paulis that would flip that detector if they occurred at that moment.
+\begin{itemize}
+\item \textbf{Between rounds.} The detector ``check $S$ in round $k$ vs.\ round $k{+}1$'' is sensitive to anything anticommuting with $S$ on the data, so its region is simply the stabilizer $S$. This is why, between rounds, the picture looks like the textbook surface code: blue plaquettes = \Zc{} checks (sensitive to $X$/$Y$ errors), red = \Xc{} checks.
+\item \textbf{During the CNOT layers.} The regions spread onto the ancillas and partially off the data, because information is being moved from data to ancilla. The half-coloured lens and circle shapes are regions covering one or two qubits.
+\item \textbf{Pauli colours.} A blue region means the detector is flipped by $X$ (or $Y$) errors there, because it measures $Z$. Red is the reverse.
+\end{itemize}
+
+\paragraph{The four files.}
+\begin{itemize}
+\item \textbf{\texttt{round\_1-separate}} (layers 17--24). Two separate $3\times3$ patches with their 2-body boundary checks; the seam column is empty. Layer 24 also shows the \texttt{RX} (+\texttt{ERR} $Z$) on the three seam qubits.
+\item \textbf{\texttt{round\_2-merge-first}} (layers 25--32, Fig.~\ref{fig:mergefirst}).
+  \begin{itemize}
+  \item \textbf{Layers 25--31.} The positions of the new seam \Zc{} checks are \emph{white}: they have no detector until their second measurement, so nothing is sensitive there yet. The extended \Xc{} checks already appear red and 4-body. Their detector compares the new 4-body value with the old 2-body value, which works because the seam was prepared in $|{+}\rangle$. The region is \Xc{}-type (red) on all four qubits, so $Z$ or $Y$ errors on them, including on the fresh seam qubits, flip it.
+  \item \textbf{Layer 32.} After the measurement, the full merged $7\times3$ patch appears, with all 20 checks. The new seam \Zc{} checks now have detectors (comparing with round R4).
+  \end{itemize}
+\item \textbf{\texttt{round\_2-merge-last}} (layers 41--48). The merged patch. Layer 48 adds \texttt{MX} on the seam. After it, the regions of the restored 2-body \Xc{} checks no longer include the seam, and the seam \Zc{} checks disappear, because they are never measured again.
+\item \textbf{\texttt{round\_3-split-first}} (layers 49--56). Two separate patches again, identical to \texttt{round\_1-separate} but without the seam reset.
+\end{itemize}
+
+\begin{figure}[ht]\centering
+\fig{img/round_2-merge-first.png}{\linewidth}
+\caption{\texttt{zz\_merge\_d3\_Z\_p0.001\_round\_2-merge-first.svg} (layers 25--32). Blue: \Zc{} detecting regions; red: \Xc{}. In layers 25--31 the new seam \Zc{} checks are white (no detector yet); in layer 32 the complete merged patch is visible.}\label{fig:mergefirst}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\fig{img/round_1-separate.png}{0.49\linewidth}\hfill\fig{img/round_3-split-first.png}{0.49\linewidth}
+\caption{Left: last separate round (layers 17--24; layer 24 resets the seam in $X$). Right: first round after the split (layers 49--56).}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\fig{img/round_2-merge-last.png}{0.7\linewidth}
+\caption{Last merged round (layers 41--48). Layer 48 contains both the ancilla measurement and the seam \texttt{MX} (the split).}
+\end{figure}
+
+%======================================================================
+\section{3D match graph (\texttt{*\_matchgraph3d.html})}\label{sec:matchgraph}
+
+This is the graph the matching, union-find and sliding-window decoders work on. It comes from \texttt{circuit.detector\_error\_model(}\allowbreak\texttt{decompose\_errors=True)}.
+
+\paragraph{Elements} (checked by decoding the glTF model embedded in the page):
+\begin{itemize}
+\item \textbf{Nodes} = detectors, placed at $3\times$ their coordinates $(x,y,t)$. Space is horizontal and \emph{time is the third axis}, so each round of checks is one layer of nodes. The $d=3$ files have 152 nodes:
+\begin{center}\small
+\begin{tabular}{l*{10}{c}}
+\toprule
+$t$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+nodes & 8 & 16 & 16 & 16 & 20 & 20 & 16 & 16 & 16 & 8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+That is: round 0 only in the preparation basis, merge-first round without the seam \Zc{} checks, final readout.
+\item \textbf{Edges} = error mechanisms. An edge between two nodes is an error that flips exactly those two detectors. An error flipping only one detector is drawn as a short line from that node pointing outward, towards the ``boundary''. There is no explicit boundary node.
+  \begin{itemize}
+  \item Every decomposed component of every mechanism is drawn as its own segment, so many segments overlap. For example, the $Z$ file draws 1977 black node-to-node segments for only 436 distinct node pairs.
+  \item Mechanisms that stim decomposed with \texttt{\^{}} (e.g.\ $Y$ errors, which flip both \Xc{} and \Zc{} checks) appear as separate edges in the two sub-graphs.
+  \end{itemize}
+\item \textbf{Colours:}
+  \begin{itemize}
+  \item \textbf{black line} = edge whose error flips no logical observable;
+  \item \textbf{red line} = edge whose error flips at least one observable. These are the edges a correction must not use an odd number of times;
+  \item \textbf{pink node} = detector that has a red (observable-flipping) boundary edge; \textbf{black node} = all other detectors.
+  \end{itemize}
+\item \textbf{Controls:} mouse drag rotates, scroll zooms (three.js OrbitControls). The page also has a link to download the model as \texttt{model.gltf}.
+\end{itemize}
+
+\paragraph{Generated counts.}\mbox{}\\[2pt]
+{\small\input{generated_matchgraph.tex}}
+
+\smallskip\noindent In the table, ``node pairs'' are distinct 2-detector edges (red ones in brackets), ``boundary dets'' are detectors with a boundary edge (pink ones in brackets), and ``segments'' count every drawn line.
+
+\paragraph{How to read it.}
+\begin{itemize}
+\item \textbf{Two sub-graphs.} The graph splits into an $X$-error sub-graph on the \Zc{}-check nodes and a $Z$-error sub-graph on the \Xc{}-check nodes.
+\item \textbf{The seam in space-time.} During $t=3..5$ the merged patch adds nodes at the seam. The seam \Zc{} nodes exist only at $t=4,5$, because the first merge round has no detector for them.
+\item \textbf{The \texttt{ZZ\_merge} boundary.} A measurement error on a seam \Zc{} check in the first merge round flips \texttt{ZZ\_merge} and only the $t=4$ detector of that check. So it is a red boundary edge from a pink node at $t=4$: the time-like boundary of the lattice-surgery measurement.
+\item \textbf{The $Z_A$/$Z_B$ cut.} In the $Z$ file, $X$ errors on the observable columns (\texttt{q0}--\texttt{q2} for $Z_A$, \texttt{q9}--\texttt{q11} for $Z_B$) flip $Z_A$ or $Z_B$. They give red edges and pink nodes running through all rounds along those columns.
+\item \textbf{$X$ variant.} The $X$ file has no red node-pair edges at all: every error that flips $X_AX_B$ is a boundary edge (40 pink nodes).
+\end{itemize}
+
+%======================================================================
+\section{Regenerating}\label{sec:regen}
+\begin{itemize}
+\item \texttt{make diagrams} rewrites the SVG/HTML files from \texttt{circuits/*.stim} (\texttt{scripts/m3\_diagrams.py}).
+\item \texttt{docker compose run --rm dev python scripts/diagram\_explanation.py} rewrites the generated tables \texttt{generated\_*.tex}.
+\item The PNGs in \texttt{img/} (gitignored) were rendered from the SVGs with \texttt{cairosvg} in a throwaway container (\texttt{scripts/}\allowbreak\texttt{render\_diagram\_pngs.py}). \texttt{make explanation} does all of this and compiles the PDF.
+\item Compile with \texttt{pdflatex diagrams\_explained.tex}, run twice for the table of contents.
+\end{itemize}
+
+%======================================================================
+\clearpage
+\appendix
+\section{Generated tables (from \texttt{circuits/zz\_merge\_d3\_*.stim})}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\input{generated_d3_Z_rest.tex}
+\subsection*{$X$ variant: observable}
+\input{generated_d3_X_obs.tex}
+}
+
+\end{document}

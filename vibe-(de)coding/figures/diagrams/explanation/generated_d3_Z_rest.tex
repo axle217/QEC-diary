@@ -1,0 +1,110 @@
+\begin{longtable}{p{0.06\linewidth}p{0.13\linewidth}p{0.33\linewidth}p{0.2\linewidth}p{0.2\linewidth}}
+\caption{Layer-by-layer schedule of \texttt{zz\_merge\_d3\_Z\_p0.001.stim}. ``Layer'' = stim tick index = Crumble layer number (Crumble shows the gates column only, without the flip probabilities; it drops all noise). ``anc'' = ancilla (\emph{generated}).}\label{tab:layersZ}\\
+\toprule layer & round / phase & gates & noise & annotations \\ \midrule \endfirsthead
+\toprule layer & round / phase & gates & noise & annotations \\ \midrule \endhead
+0 & init & R on 9 data A, 9 data B & X\_ERROR on 18 data &  \\
+1 & R0 separate & R on 16 ancilla & DEP1 on 18 data; X\_ERROR on 16 ancilla &  \\
+2 & R0 separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+3 & R0 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+4 & R0 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+5 & R0 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+6 & R0 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+7 & R0 separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+8 & R0 separate & M on 16 ancilla (flip p=0.001) &  & 8 DETECTORs (t=0; \#recs: 1:8) \\
+\midrule
+9 & R1 separate & R on 16 ancilla & DEP1 on 18 data; X\_ERROR on 16 ancilla &  \\
+10 & R1 separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+11 & R1 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+12 & R1 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+13 & R1 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+14 & R1 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+15 & R1 separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+16 & R1 separate & M on 16 ancilla (flip p=0.001) &  & 16 DETECTORs (t=1; \#recs: 2:16) \\
+\midrule
+17 & R2 separate & R on 16 ancilla & DEP1 on 18 data; X\_ERROR on 16 ancilla &  \\
+18 & R2 separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+19 & R2 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+20 & R2 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+21 & R2 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+22 & R2 separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+23 & R2 separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+24 & R2 separate & M on 16 ancilla (flip p=0.001); RX on 3 seam data & Z\_ERROR on 3 seam & 16 DETECTORs (t=2; \#recs: 2:16) \\
+\midrule
+25 & R3 merge & R on 20 ancilla & DEP1 on 18 data, 3 seam; X\_ERROR on 20 ancilla &  \\
+26 & R3 merge & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+27 & R3 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+28 & R3 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+29 & R3 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+30 & R3 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+31 & R3 merge & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+32 & R3 merge & M on 20 ancilla (flip p=0.001) &  & 16 DETECTORs (t=3; \#recs: 2:16) \\
+\midrule
+33 & R4 merge & R on 20 ancilla & DEP1 on 18 data, 3 seam; X\_ERROR on 20 ancilla &  \\
+34 & R4 merge & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+35 & R4 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+36 & R4 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+37 & R4 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+38 & R4 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+39 & R4 merge & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+40 & R4 merge & M on 20 ancilla (flip p=0.001) &  & 20 DETECTORs (t=4; \#recs: 2:20) \\
+\midrule
+41 & R5 merge & R on 20 ancilla & DEP1 on 18 data, 3 seam; X\_ERROR on 20 ancilla &  \\
+42 & R5 merge & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+43 & R5 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+44 & R5 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+45 & R5 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+46 & R5 merge & CX $\times$16 (7 anc$\to$data, 9 data$\to$anc) & DEP2 on 16 pairs &  \\
+47 & R5 merge & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+48 & R5 merge & M on 20 ancilla (flip p=0.001); MX on 3 seam data (flip p=0.001) &  & 20 DETECTORs (t=5; \#recs: 2:20) \\
+\midrule
+49 & R6 split/separate & R on 16 ancilla & DEP1 on 18 data; X\_ERROR on 16 ancilla &  \\
+50 & R6 split/separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+51 & R6 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+52 & R6 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+53 & R6 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+54 & R6 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+55 & R6 split/separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+56 & R6 split/separate & M on 16 ancilla (flip p=0.001) &  & 16 DETECTORs (t=6; \#recs: 2:14, 4:2) \\
+\midrule
+57 & R7 split/separate & R on 16 ancilla & DEP1 on 18 data; X\_ERROR on 16 ancilla &  \\
+58 & R7 split/separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+59 & R7 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+60 & R7 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+61 & R7 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+62 & R7 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+63 & R7 split/separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+64 & R7 split/separate & M on 16 ancilla (flip p=0.001) &  & 16 DETECTORs (t=7; \#recs: 2:16) \\
+\midrule
+65 & R8 split/separate & R on 16 ancilla & DEP1 on 18 data; X\_ERROR on 16 ancilla &  \\
+66 & R8 split/separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+67 & R8 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+68 & R8 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+69 & R8 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+70 & R8 split/separate & CX $\times$12 (6 anc$\to$data, 6 data$\to$anc) & DEP2 on 12 pairs &  \\
+71 & R8 split/separate & H on 8 ancilla & DEP1 on 8 ancilla &  \\
+72 & R8 split/separate & M on 16 ancilla (flip p=0.001); M on 9 data A, 9 data B (flip p=0.001) &  & 24 DETECTORs (t=8,9; \#recs: 2:16, 3:4, 5:4); OBS L0 += 4 recs; OBS L1 += 3 recs; OBS L2 += 3 recs \\
+\midrule
+\bottomrule\end{longtable}
+\begin{longtable}{lp{0.82\linewidth}}
+\caption{CX pairs (control$\to$target) in the four entangling layers of round 0 (separate). Ancillas of X checks are controls, ancillas of Z checks are targets (\emph{generated}).}\label{tab:cx0}\\
+\toprule layer & pairs \\ \midrule \endfirsthead \toprule layer & pairs \\ \midrule \endhead
+3 & 18$\to$1, 4$\to$19, 20$\to$5, 6$\to$22, 23$\to$7, 8$\to$24, 26$\to$10, 13$\to$27, 28$\to$14, 15$\to$30, 31$\to$16, 17$\to$32 \\
+4 & 18$\to$0, 1$\to$19, 20$\to$4, 3$\to$22, 23$\to$6, 5$\to$24, 26$\to$9, 10$\to$27, 28$\to$13, 12$\to$30, 31$\to$15, 14$\to$32 \\
+5 & 3$\to$19, 20$\to$2, 5$\to$21, 23$\to$4, 7$\to$24, 25$\to$8, 12$\to$27, 28$\to$11, 14$\to$29, 31$\to$13, 16$\to$32, 33$\to$17 \\
+6 & 0$\to$19, 20$\to$1, 2$\to$21, 23$\to$3, 4$\to$24, 25$\to$7, 9$\to$27, 28$\to$10, 11$\to$29, 31$\to$12, 13$\to$32, 33$\to$16 \\
+\bottomrule\end{longtable}
+\begin{longtable}{lp{0.82\linewidth}}
+\caption{CX pairs (control$\to$target) in the four entangling layers of round 3 (merge). Ancillas of X checks are controls, ancillas of Z checks are targets (\emph{generated}).}\label{tab:cx3}\\
+\toprule layer & pairs \\ \midrule \endfirsthead \toprule layer & pairs \\ \midrule \endhead
+27 & 18$\to$1, 4$\to$19, 20$\to$5, 6$\to$22, 23$\to$7, 8$\to$24, 35$\to$37, 25$\to$36, 9$\to$39, 26$\to$10, 11$\to$40, 13$\to$27, 28$\to$14, 15$\to$30, 31$\to$16, 17$\to$32 \\
+28 & 18$\to$0, 1$\to$19, 20$\to$4, 3$\to$22, 23$\to$6, 5$\to$24, 7$\to$37, 25$\to$35, 34$\to$39, 26$\to$9, 36$\to$40, 10$\to$27, 28$\to$13, 12$\to$30, 31$\to$15, 14$\to$32 \\
+29 & 3$\to$19, 20$\to$2, 5$\to$21, 23$\to$4, 7$\to$24, 34$\to$37, 25$\to$8, 36$\to$38, 26$\to$35, 10$\to$40, 12$\to$27, 28$\to$11, 14$\to$29, 31$\to$13, 16$\to$32, 33$\to$17 \\
+30 & 0$\to$19, 20$\to$1, 2$\to$21, 23$\to$3, 4$\to$24, 6$\to$37, 25$\to$7, 8$\to$38, 26$\to$34, 35$\to$40, 9$\to$27, 28$\to$10, 11$\to$29, 31$\to$12, 13$\to$32, 33$\to$16 \\
+\bottomrule\end{longtable}
+\begin{longtable}{lp{0.75\linewidth}}
+\caption{Logical observables of \texttt{zz\_merge\_d3\_Z\_p0.001.stim}: which measurements (layer:qubit) are XORed (\emph{generated}).}\label{tab:obsZ}\\
+\toprule obs & measurements (layer:qubit) \\ \midrule \endfirsthead
+L0 & 32:q37 (ancilla), 32:q38 (ancilla), 32:q39 (ancilla), 32:q40 (ancilla) \\
+L1 & 72:q0 (data A), 72:q1 (data A), 72:q2 (data A) \\
+L2 & 72:q9 (data B), 72:q10 (data B), 72:q11 (data B) \\
+\bottomrule\end{longtable}

@@ -1,0 +1,46 @@
+\begin{longtable}{rllll}
+\caption{Every qubit of \texttt{zz\_merge\_d3\_Z\_p0.001.stim}: index used in all diagrams, stim coordinates, role, and (for ancillas) the data qubits it couples to, in CNOT order (\emph{generated}).}\label{tab:qubits}\\
+\toprule idx & coords & role & meaning & data support (CNOT order) \\ \midrule \endfirsthead
+\toprule idx & coords & role & meaning & data support \\ \midrule \endhead
+0 & (0,0) & data A & lattice site (0,0) & \\
+1 & (0,2) & data A & lattice site (0,1) & \\
+2 & (0,4) & data A & lattice site (0,2) & \\
+3 & (2,0) & data A & lattice site (1,0) & \\
+4 & (2,2) & data A & lattice site (1,1) & \\
+5 & (2,4) & data A & lattice site (1,2) & \\
+6 & (4,0) & data A & lattice site (2,0) & \\
+7 & (4,2) & data A & lattice site (2,1) & \\
+8 & (4,4) & data A & lattice site (2,2) & \\
+9 & (8,0) & data B & lattice site (4,0) & \\
+10 & (8,2) & data B & lattice site (4,1) & \\
+11 & (8,4) & data B & lattice site (4,2) & \\
+12 & (10,0) & data B & lattice site (5,0) & \\
+13 & (10,2) & data B & lattice site (5,1) & \\
+14 & (10,4) & data B & lattice site (5,2) & \\
+15 & (12,0) & data B & lattice site (6,0) & \\
+16 & (12,2) & data B & lattice site (6,1) & \\
+17 & (12,4) & data B & lattice site (6,2) & \\
+18 & (-1,1) & ancilla X & 2-body X check (boundary) & 1,0 \\
+19 & (1,1) & ancilla Z & 4-body Z check (bulk) & 4,1,3,0 \\
+20 & (1,3) & ancilla X & 4-body X check (bulk) & 5,4,2,1 \\
+21 & (1,5) & ancilla Z & 2-body Z check (boundary) & 5,2 \\
+22 & (3,-1) & ancilla Z & 2-body Z check (boundary) & 6,3 \\
+23 & (3,1) & ancilla X & 4-body X check (bulk) & 7,6,4,3 \\
+24 & (3,3) & ancilla Z & 4-body Z check (bulk) & 8,5,7,4 \\
+25 & (5,3) & ancilla X & X check: 2-body $\to$ 4-body during merge & 8,7 / 36,35,8,7 \\
+26 & (7,1) & ancilla X & X check: 2-body $\to$ 4-body during merge & 10,9 / 10,9,35,34 \\
+27 & (9,1) & ancilla Z & 4-body Z check (bulk) & 13,10,12,9 \\
+28 & (9,3) & ancilla X & 4-body X check (bulk) & 14,13,11,10 \\
+29 & (9,5) & ancilla Z & 2-body Z check (boundary) & 14,11 \\
+30 & (11,-1) & ancilla Z & 2-body Z check (boundary) & 15,12 \\
+31 & (11,1) & ancilla X & 4-body X check (bulk) & 16,15,13,12 \\
+32 & (11,3) & ancilla Z & 4-body Z check (bulk) & 17,14,16,13 \\
+33 & (13,3) & ancilla X & 2-body X check (boundary) & 17,16 \\
+34 & (6,0) & seam data & lattice site (3,0) & \\
+35 & (6,2) & seam data & lattice site (3,1) & \\
+36 & (6,4) & seam data & lattice site (3,2) & \\
+37 & (5,1) & ancilla Z & new seam Z check (merge only) & 35,7,34,6 \\
+38 & (5,5) & ancilla Z & new seam Z check (merge only) & 36,8 \\
+39 & (7,-1) & ancilla Z & new seam Z check (merge only) & 9,34 \\
+40 & (7,3) & ancilla Z & new seam Z check (merge only) & 11,36,10,35 \\
+\bottomrule\end{longtable}
