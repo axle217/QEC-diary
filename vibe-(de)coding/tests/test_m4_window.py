@@ -61,7 +61,8 @@ def test_windows_decode_every_single_fault(basis):
 def merge_stats():
     c, _ = zz_merge_experiment(5, 0.005, basis="Z")
     task = sinter.Task(circuit=c, json_metadata={})
-    dec = {"w10c5": SlidingWindowDecoder(10, 5), "w2c1": SlidingWindowDecoder(2, 1), "uf": UnionFindDecoder()}
+    dec = {"w10c5": SlidingWindowDecoder(10, 5), "w2c1": SlidingWindowDecoder(2, 1), "uf": UnionFindDecoder(),
+           "w4c2": SlidingWindowDecoder(4, 2), "w4c4": SlidingWindowDecoder(4, 4)}
     st = sinter.collect(num_workers=16, tasks=[task], decoders=["pymatching", *dec],
                         custom_decoders=dec, max_shots=300_000, max_errors=500)
     return {s.decoder: s for s in st}
@@ -90,3 +91,11 @@ def test_uf_runs_on_merge_graph(merge_stats):
     (lu, su), (lf, sf) = _rate(merge_stats["uf"]), _rate(merge_stats["pymatching"])
     print(f"uf {lu:.4g}+-{su:.2g}")
     assert lu - 2 * su < 2.0 * lf
+
+
+@pytest.mark.slow
+def test_no_buffer_window_not_better_than_buffered(merge_stats):
+    """c = w commits edges right at the window's future edge with no look-ahead."""
+    (ln, sn), (lb, sb) = _rate(merge_stats["w4c4"]), _rate(merge_stats["w4c2"])
+    print(f"w4c4 {ln:.4g}+-{sn:.2g}  w4c2 {lb:.4g}+-{sb:.2g}")
+    assert ln + 2 * sn > lb - 2 * sb

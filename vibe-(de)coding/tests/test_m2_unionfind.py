@@ -134,3 +134,40 @@ def test_ler_close_to_pymatching(d):
     print(f"d={d} p={p} UF/PM = {ratio:.3f} +- {sig:.3f}")
     assert ratio - 2 * sig < 1.6, ratio  # UF within 1.6x of MWPM
     assert ratio + 2 * sig > 0.9, ratio  # and not implausibly better than MWPM
+
+
+def test_double_rate_growth_between_odd_clusters():
+    # bulk edge w=4.0 between two defects, boundary edges w=2.5 each: MWPM pairs them (4 < 5).
+    # The shared edge grows from both sides (rate 2) and completes at t=2 < 2.5. With rate-1
+    # growth it would complete at t=4 and both defects would wrongly go to the boundary.
+    uf = uf_from("""
+    error(0.018) D0 D1
+    error(0.0759) D0 L0
+    error(0.0759) D1
+    """)
+    assert edges_as_pairs(uf, uf.decode_to_edges([0, 1])) == [(0, 1)]
+    assert uf.decode([0, 1]) == 0
+
+
+def _single_fault_cases(dem):
+    for inst in dem.flattened():
+        if inst.type != "error":
+            continue
+        dets, obs = set(), 0
+        for t in inst.targets_copy():
+            if t.is_relative_detector_id():
+                dets ^= {t.val}
+            elif t.is_logical_observable_id():
+                obs ^= 1 << t.val
+        yield str(inst), sorted(dets), obs
+
+
+@pytest.mark.parametrize("which", ["memory3", "memory5", "merge3"])
+def test_every_single_fault_decoded_exactly(which):
+    from qecdec.surgery import zz_merge_experiment
+    c = {"memory3": lambda: memory_circuit(3, 0.005), "memory5": lambda: memory_circuit(5, 0.005),
+         "merge3": lambda: zz_merge_experiment(3, 0.005)[0]}[which]()
+    dem = c.detector_error_model(decompose_errors=True)
+    uf = UnionFind(DecodingGraph.from_dem(dem))
+    bad = [name for name, dets, obs in _single_fault_cases(dem) if uf.decode(dets) != obs]
+    assert not bad, (len(bad), bad[:3])

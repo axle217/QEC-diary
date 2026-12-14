@@ -140,6 +140,11 @@ class Builder:
         self.c.append("OBSERVABLE_INCLUDE", recs, k)
 
 
+def _split_seam_terms(seam_mx: dict, seam, merged_x: Stab) -> list:
+    """Seam MX records that turn a merged 4-body X check into the restored 2-body one."""
+    return [seam_mx[q] for q in seam if q in merged_x.support]
+
+
 def _data(x0, x1, y0, y1):
     return [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)]
 
@@ -251,7 +256,7 @@ def zz_merge_experiment(d: int, p: float, rounds: int | None = None, basis: str 
             k = (s.x, s.y)
             extra = []
             if i == 0 and s.basis == "X" and any(c.x == s.x and c.y == s.y for c in changed_x):
-                extra = [seam_mx[q] for q in seam if q in next(c for c in changed_x if (c.x, c.y) == k).support]
+                extra = _split_seam_terms(seam_mx, seam, next(c for c in changed_x if (c.x, c.y) == k))
             b.detector([cur[k], prev[k]] + extra, s.x, s.y)
         prev = cur
 

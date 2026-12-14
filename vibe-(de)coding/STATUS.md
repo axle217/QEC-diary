@@ -22,6 +22,7 @@ Run everything from `vibe-(de)coding/` via `docker compose run --rm dev <cmd>` (
 - M5: PM, PM-correlated (sinter built-in), BP+OSD (own sinter wrapper around ldpc.BpOsdDecoder, product-sum BP: min-sum 0.625 failed 0.7% of single faults on merge DEM), UF, window. At p=0.5% d=5 merge: corr-PM 0.057 < BP+OSD 0.070 < PM 0.085 ~ window 0.085 ~ UF 0.090. BP+OSD 164 ms/shot on d=5 merge. `make m5` ~20 min (BP+OSD dominates); `python scripts/m5_compare.py --plot-only` replots from `logs/m5_resume.csv` + `figures/m5_timing.csv`.
 - Known issue (fixed): m5 first run appended sinter results from a shared resume file per collect call -> duplicate table rows; stats are now read back with `sinter.read_stats_from_csv_files`. Timings in `m5_timing.csv` were recovered from that run's table (same values).
 - Sinter overshoots max_errors with 16 workers (large batches); some points have ~2x nominal errors.
+- Verification tests added: UF decodes every single DEM fault exactly (memory d=3,5; merge d=3); UF double-rate growth unit test; `tests/test_mutations.py` confirms deliberate bugs (split without seam MX terms, swapped CNOT orders -> distance 3 at d=5, partial ZZ observable) are caught; a rate-1 UF growth bug was checked by hand to fail 5 tests. No-buffer window (w4c4) LER 0.175 vs 0.105 for w4c2 at d=5, p=0.5%.
 - Logs go to `logs/` (gitignored).
 
 ## Next step
