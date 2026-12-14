@@ -55,3 +55,14 @@ M5 Comparison and write-up: PyMatching (MWPM), correlated matching if available,
 - Push the branch `qec-decoder` (and tags). Do not merge or touch main.
 
 Start with Step 1 now. After each milestone give me a 3-line summary, then continue automatically until all milestones are done or blocked.
+
+
+==========================================================================================
+can you explain what's going on in every .svg and .html in figures/diagram? which one is data, ancila, stabilizer, logical operator, etc. and what operations are applied on them? explain steps bys step what's going on in crumble layer by layer. write the output as .tex file inside folder figures/diagram/explanation and add to gitignore so that it only commit everything that is needed to compile, not the byproduct after compile like .aux, .out, .toc, etc.
+
+write all steps you did and their bash commands into steps.sh in same latex folder
+
+also, do you find your explanation consistent with what was written in code? explain that as well in tex file including which lines in the code produce which components. well maybe not mentioning the line number, but the code snippet itself since line numbers change if you edit something. and if you find mistakes in circuit, that's gonna pinpoint the mistakes in code as well. revise the code and report it in appendix: mistakes in tex.
+
+--------------
+search if there is any publication/repo/any reference that has done the same or similar things here. and if nay, add chapter that compare our results with them to see if ours make sense or not
