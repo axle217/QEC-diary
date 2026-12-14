@@ -1,0 +1,13 @@
+decoder,d,p,us_per_shot
+pymatching,3,0.003,0.09
+pymatching,5,0.003,0.79
+pymatching,7,0.003,2.62
+pymatching,3,0.007,0.21
+pymatching,5,0.007,2.27
+pymatching,7,0.007,8.24
+uf,3,0.003,4.88
+uf,5,0.003,42.25
+uf,7,0.003,199.57
+uf,3,0.007,10.61
+uf,5,0.007,130.54
+uf,7,0.007,714.97
