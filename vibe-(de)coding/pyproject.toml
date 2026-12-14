@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qecdec"
+version = "0.1.0"
+description = "Surface-code and lattice-surgery decoding with circuit-level noise; own union-find decoder."
+requires-python = ">=3.12"
+dependencies = [
+    "stim==1.16.0",
+    "sinter==1.16.0",
+    "PyMatching==2.4.0",
+    "ldpc==2.4.1",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "matplotlib==3.11.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+markers = ["slow: Monte Carlo tests (minutes)"]
