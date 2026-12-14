@@ -1,0 +1,389 @@
+\chapter{The Shor code and surface codes (eqs.~39--47)}\label{ch:shor}
+
+%=====================================================================
+\section{The Shor [[9,1,3]] code (\S4.6)}
+
+\textbf{The idea.} The three-qubit code catches bit flips but not phase flips. A rotated
+version catches phase flips but not bit flips. \emph{Nest} one inside the other and you
+catch both. Nesting codes is called \emph{concatenation}.
+
+\begin{eqbox}[title={Equation (39)}]
+\begin{equation}
+  \cC_{3b}=\Span\{\ket0_{3b}=\ket{000},\ \ket1_{3b}=\ket{111}\},\qquad
+  \cS_{3b}=\langle Z_1Z_2,Z_2Z_3\rangle\paper{39}
+\end{equation}
+\end{eqbox}
+This is the three-qubit \textbf{b}it-flip code of Chapter~\ref{ch:stab}, renamed.
+
+\begin{eqbox}[title={Equation (40)}]
+\begin{equation}
+  \cC_{3p}=\Span\{\ket0_{3p}=\ket{{+}{+}{+}},\ \ket1_{3p}=\ket{{-}{-}{-}}\},\qquad
+  \cS_{3p}=\langle X_1X_2,X_2X_3\rangle\paper{40}
+\end{equation}
+\end{eqbox}
+
+\textbf{Meaning.} This is the \textbf{p}hase-flip code: the same code viewed in the $+/-$
+basis.
+
+\begin{deriv}
+\begin{enumerate}
+  \item In the $+/-$ basis, $Z$ acts as a flip: $Z\ket\pm=\ket\mp$ (eq.~27). So to
+        protect against $Z$, repeat in that basis: $\ket{{+}{+}{+}}$ and
+        $\ket{{-}{-}{-}}$.
+  \item The ``do they agree?'' checks must now compare $+/-$ values, not $0/1$ values.
+        $X$ is the right tool, because $X\ket+=+\ket+$ and $X\ket-=-\ket-$ (check:
+        $X\ket-=\tfrac1{\sqrt2}(\ket1-\ket0)=-\ket-$). So $X_1X_2$ gives $+1$ when
+        qubits 1 and 2 agree in the $+/-$ sense and $-1$ when they differ, just as
+        $Z_1Z_2$ did for $0/1$.
+  \item Mechanically: apply $H$ to every qubit of eq.~(39). $H\ket0=\ket+$,
+        $H\ket1=\ket-$ and $HZH=X$, so codewords and stabilizers transform exactly as
+        stated.
+\end{enumerate}
+\end{deriv}
+
+\begin{eqbox}[title={Equations (41) and (42)}]
+\begin{align}
+  \ket0_{3p}=\ket{{+}{+}{+}}&\xrightarrow{\text{concatenation}}
+  \ket0_9=\ket+_{3b}\ket+_{3b}\ket+_{3b}\paper{41}\\
+  \ket1_{3p}=\ket{{-}{-}{-}}&\xrightarrow{\text{concatenation}}
+  \ket1_9=\ket-_{3b}\ket-_{3b}\ket-_{3b}\paper{42}
+\end{align}
+with $\ket\pm_{3b}=\tfrac1{\sqrt2}(\ket{000}\pm\ket{111})$.
+\end{eqbox}
+
+\textbf{Concatenation, step by step.}
+\begin{enumerate}
+  \item Start with the outer (phase-flip) code: three qubits in $\ket{{+}{+}{+}}$ or
+        $\ket{{-}{-}{-}}$.
+  \item Replace each of those three qubits by an encoded bit-flip block of three
+        qubits. That makes $3\times3=9$ qubits.
+  \item An outer $\ket+=\tfrac1{\sqrt2}(\ket0+\ket1)$ becomes
+        $\tfrac1{\sqrt2}(\ket0_{3b}+\ket1_{3b})=\tfrac1{\sqrt2}(\ket{000}+\ket{111})=\ket+_{3b}$.
+        Likewise $\ket-$ becomes $\ket-_{3b}$.
+\end{enumerate}
+
+\begin{eqbox}[title={Equation (43)}]
+\begin{equation}
+  \cC_{[[9,1,3]]}=\Span\left\{
+  \begin{aligned}
+    \ket0_9&=\tfrac1{\sqrt8}(\ket{000}+\ket{111})(\ket{000}+\ket{111})(\ket{000}+\ket{111})\\
+    \ket1_9&=\tfrac1{\sqrt8}(\ket{000}-\ket{111})(\ket{000}-\ket{111})(\ket{000}-\ket{111})
+  \end{aligned}\right\}\paper{43}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+Substitute $\ket\pm_{3b}$ into eqs.~(41)--(42). Each block carries a factor
+$\tfrac1{\sqrt2}$, so three blocks give $(\tfrac1{\sqrt2})^3=\tfrac1{\sqrt8}$. The
+brackets are tensor products of blocks, qubits 1--3, then 4--6, then 7--9.
+\end{deriv}
+
+\begin{eqbox}[title={Equation (44)}]
+\begin{equation}
+  \cS_{[[9,1,3]]}=\langle Z_1Z_2,Z_2Z_3,Z_4Z_5,Z_5Z_6,Z_7Z_8,Z_8Z_9,
+  X_1X_2X_3X_4X_5X_6,X_4X_5X_6X_7X_8X_9\rangle\paper{44}
+\end{equation}
+\end{eqbox}
+\begin{warn}
+The paper labels this $\cS_{[[9,3,3]]}$. That is a typo for $[[9,1,3]]$.
+\end{warn}
+
+\begin{deriv}
+\begin{enumerate}
+  \item \textbf{Inner checks (the first six).} Each block is a bit-flip code, so each
+        block keeps its own two $ZZ$ checks from eq.~(39): block 1 gets $Z_1Z_2$ and
+        $Z_2Z_3$, block 2 gets $Z_4Z_5$ and $Z_5Z_6$, and block 3 gets $Z_7Z_8$ and
+        $Z_8Z_9$.
+  \item \textbf{Outer checks (the last two).} The outer code's check $X_aX_b$ compares
+        outer qubits $a$ and $b$ in the $+/-$ sense. Each outer qubit is now a whole
+        block, so we need a block operator that gives $+1$ on $\ket+_{3b}$ and $-1$ on
+        $\ket-_{3b}$. That operator is $X_1X_2X_3$ (on the block's qubits):
+        \[
+          X_1X_2X_3\tfrac1{\sqrt2}(\ket{000}\pm\ket{111})
+          =\tfrac1{\sqrt2}(\ket{111}\pm\ket{000})=\pm\tfrac1{\sqrt2}(\ket{000}\pm\ket{111}).
+        \]
+        So outer $X_1X_2$ becomes ``$XXX$ on block 1 times $XXX$ on block 2'', which is
+        $X_1\cdots X_6$. Outer $X_2X_3$ becomes $X_4\cdots X_9$.
+  \item \textbf{Count.} 8 independent generators on 9 qubits give $k=9-8=1$ logical
+        qubit.
+  \item \textbf{Commutation.} Each $X^{\otimes6}$ overlaps each $ZZ$ pair on either 0
+        qubits or 2 qubits. Both are even, so everything commutes.
+\end{enumerate}
+\end{deriv}
+
+\subsection*{Table 4 derived}
+The syndrome bits are in the order of eq.~(44). A bit is 1 when the error anticommutes
+with that generator.
+
+\textbf{Bit flips} only clash with the $Z$-checks (the first six bits).
+\begin{itemize}[nosep]
+  \item $X_1$ clashes with $Z_1Z_2$ only: \texttt{10000000}.
+  \item $X_2$ clashes with $Z_1Z_2$ and $Z_2Z_3$: \texttt{11000000}.
+  \item $X_3$ clashes with $Z_2Z_3$ only: \texttt{01000000}.
+  \item Blocks 2 and 3 follow the same pattern in bits 3--4 and 5--6.
+\end{itemize}
+All nine are different, so every bit flip can be located and corrected.
+
+\textbf{Phase flips} only clash with the $X$-checks (the last two bits).
+\begin{itemize}[nosep]
+  \item $Z_1,Z_2,Z_3$ lie inside $X_1\cdots X_6$ only: \texttt{00000010}.
+  \item $Z_4,Z_5,Z_6$ lie inside both: \texttt{00000011}.
+  \item $Z_7,Z_8,Z_9$ lie inside $X_4\cdots X_9$ only: \texttt{00000001}.
+\end{itemize}
+Phase flips in the same block share a syndrome. The code knows \emph{which block} was
+hit but not which qubit.
+
+\subsection*{Why sharing a syndrome is harmless (degeneracy)}
+Suppose the syndrome is \texttt{00000010} and the decoder always answers $\cR=Z_1$.
+\begin{itemize}[nosep]
+  \item If the error was $Z_1$: $\cR E=Z_1Z_1=\id$. Success.
+  \item If the error was $Z_2$: $\cR E=Z_1Z_2$. Is that harmful? On a block,
+        $Z_1Z_2\ket{000}=\ket{000}$ and $Z_1Z_2\ket{111}=(-1)^2\ket{111}=\ket{111}$, so it
+        does nothing to either codeword. $Z_1Z_2$ is a stabilizer (it is the generator
+        itself), so by eq.~(37) this is also a success.
+\end{itemize}
+\begin{idea}
+A phase flip anywhere in a block has the \emph{same effect} on the encoded data: it
+turns that block's $\ket+_{3b}$ into $\ket-_{3b}$. So it does not matter which qubit of
+the block we ``fix''. Any of them undoes the damage.
+\end{idea}
+
+\subsection*{Distance 3 (implied by the paper, proved here)}
+\textbf{Logical operators.}
+\begin{itemize}[nosep]
+  \item $\bar X=Z_1Z_4Z_7$: one $Z$ per block flips every block's $\pm$ sign, so it maps
+        $\ket0_9\leftrightarrow\ket1_9$.
+  \item $\bar Z=X_1X_2X_3$: it gives $+1$ on $\ket+_{3b}$ and $-1$ on $\ket-_{3b}$ in
+        block 1, so $\ket0_9\mapsto\ket0_9$ and $\ket1_9\mapsto-\ket1_9$.
+\end{itemize}
+(The roles look swapped compared with bare qubits, but that is correct: it is the
+\emph{action} on codewords that defines $\bar X$ and $\bar Z$.) Both have weight 3, so
+$d\le3$.
+
+\textbf{Nothing smaller works.} Let $E$ be an error on at most 2 qubits with zero
+syndrome.
+\begin{enumerate}
+  \item \emph{Its bit-flip part must be empty.} Inside one block, the only bit-flip
+        patterns that pass both $ZZ$ checks flip either none or all three qubits. With at
+        most 2 qubits touched, it must be none. So $E$ consists only of $Z$s.
+  \item \emph{Its $Z$s.} Let $z_b$ be the parity (even/odd) of the number of $Z$s in
+        block $b$. The two $X$-checks detect $z_1\oplus z_2$ and $z_2\oplus z_3$, so a
+        zero syndrome needs $z_1=z_2=z_3$. If all three are odd, we need at least 3 $Z$s,
+        which is too many. So all are even: with at most 2 $Z$s, either no $Z$s at all, or
+        two $Z$s in the \emph{same} block.
+  \item Two $Z$s in the same block, such as $Z_1Z_3=(Z_1Z_2)(Z_2Z_3)$, form a stabilizer
+        and are harmless.
+\end{enumerate}
+So every undetectable error of weight $\le2$ is harmless, and $d=3$. By eq.~(2), $t=1$:
+the Shor code \emph{corrects} any single-qubit error, $X$, $Z$ or $Y$, and by
+digitisation (eq.~8) therefore any single-qubit error at all.
+
+%=====================================================================
+\section{Surface codes (\S5)}
+
+Surface codes arrange qubits on a 2D grid so that every check involves only
+\emph{neighbouring} qubits. That is what makes them practical on chips where qubits can
+only interact with their neighbours.
+
+\textbf{Picture conventions} (the paper's Figs.~7, 8 and 10):
+\begin{itemize}[nosep]
+  \item circles $D_j$ are data qubits; squares $A_j$ are ancillas;
+  \item a \textcolor{red!70!black}{\textbf{red}} edge from an ancilla means
+        ``controlled-$X$ from this ancilla onto that data qubit'';
+  \item a \textcolor{blue!70!black}{\textbf{blue}} edge means controlled-$Z$.
+\end{itemize}
+Each ancilla therefore measures the product of $X$ (red) or $Z$ (blue) over all its
+neighbours, using the circuit of eq.~(29).
+
+\subsection*{The four-cycle (Fig.~7)}
+\begin{center}
+\begin{tikzpicture}[scale=1.9]
+\draw[red!70!black,very thick] (1,0)--(0,0); \draw[red!70!black,very thick] (1,0)--(1,-1);
+\draw[blue!70!black,very thick] (0,-1)--(0,0); \draw[blue!70!black,very thick] (0,-1)--(1,-1);
+\node[circle,draw,fill=white,minimum size=7mm,inner sep=0pt] at (0,0) {$D_1$};
+\node[rectangle,draw,fill=gray!15,minimum size=6mm,inner sep=0pt] at (1,0) {$A_1$};
+\node[rectangle,draw,fill=gray!15,minimum size=6mm,inner sep=0pt] at (0,-1) {$A_2$};
+\node[circle,draw,fill=white,minimum size=7mm,inner sep=0pt] at (1,-1) {$D_2$};
+\end{tikzpicture}
+\qquad
+\begin{quantikz}
+\lstick{$D_1$} & \qw & \targ{} & \qw & \gate{Z} & \qw & \qw & \qw\\
+\lstick{$D_2$} & \qw & \qw & \targ{} & \qw & \gate{Z} & \qw & \qw\\
+\lstick{$\ket0_{A_1}$} & \gate{H} & \ctrl{-2} & \ctrl{-1} & \qw & \qw & \gate{H} & \meter{}\\
+\lstick{$\ket0_{A_2}$} & \gate{H} & \qw & \qw & \ctrl{-3} & \ctrl{-2} & \gate{H} & \meter{}
+\end{quantikz}
+\end{center}
+$A_1$ (red edges) measures $X_{D_1}X_{D_2}$ and $A_2$ (blue edges) measures
+$Z_{D_1}Z_{D_2}$. They clash on 2 qubits, so they commute. Two qubits and two checks give
+$k=2-2=0$ logical qubits. The four-cycle stores nothing, but it detects every
+single-qubit error, and it is the tile from which larger surface codes are built.
+
+\begin{eqbox}[title={Equation (45)}]
+\begin{equation}
+  \cS_{[[5,1,2]]}=\langle X_{D_1}X_{D_2}X_{D_3},\ Z_{D_1}Z_{D_3}Z_{D_4},\
+  Z_{D_2}Z_{D_3}Z_{D_5},\ X_{D_3}X_{D_4}X_{D_5}\rangle\paper{45}
+\end{equation}
+\end{eqbox}
+
+\begin{center}
+\surfacelattice{3}
+\end{center}
+
+\begin{deriv}
+\begin{enumerate}
+  \item \textbf{Read off the lattice.} $A_1$ has red edges to $D_1,D_2,D_3$, giving
+        $X_{D_1}X_{D_2}X_{D_3}$. $A_2$ has blue edges to $D_1,D_3,D_4$, giving
+        $Z_{D_1}Z_{D_3}Z_{D_4}$. $A_3$ has blue edges to $D_2,D_3,D_5$. $A_4$ has red
+        edges to $D_3,D_4,D_5$.
+  \item \textbf{Commutation.} Every X-check/Z-check pair shares exactly 2 data qubits
+        (even):
+        \[
+          A_1\&A_2:\{D_1,D_3\},\quad A_1\&A_3:\{D_2,D_3\},\quad
+          A_4\&A_2:\{D_3,D_4\},\quad A_4\&A_3:\{D_3,D_5\}.
+        \]
+        Checks of the same type always commute.
+  \item \textbf{Count.} 5 data qubits and 4 independent checks give $k=1$.
+\end{enumerate}
+\end{deriv}
+
+\textbf{Detecting errors (Fig.~8b).}
+\begin{itemize}[nosep]
+  \item A $Z_{D_1}$ error anticommutes with the X-check $X_{D_1}X_{D_2}X_{D_3}$, so
+        ancilla $A_1$ ``lights up''.
+  \item An $X_{D_5}$ error anticommutes with $Z_{D_2}Z_{D_3}Z_{D_5}$, so $A_3$ lights
+        up.
+\end{itemize}
+In general an error on a data qubit lights up the neighbouring ancillas of the opposite
+type.
+
+\begin{eqbox}[title={Equation (46)}]
+\begin{equation}
+  \bar X=X_{D_1}X_{D_4}\quad\text{and}\quad\bar Z=Z_{D_1}Z_{D_2}\paper{46}
+\end{equation}
+\end{eqbox}
+
+\textbf{Checks.}
+\begin{itemize}[nosep]
+  \item $\bar X=X_{D_1}X_{D_4}$ vs the Z-checks: it shares $\{D_1,D_4\}$ with $A_2$ (2)
+        and nothing with $A_3$. It commutes with all checks.
+  \item $\bar Z=Z_{D_1}Z_{D_2}$ vs the X-checks: it shares $\{D_1,D_2\}$ with $A_1$ (2)
+        and nothing with $A_4$. It commutes with all checks.
+  \item $\bar X$ vs $\bar Z$: they share only $D_1$, so they anticommute, as a logical
+        pair must.
+\end{itemize}
+
+\textbf{Distance.} Every single-qubit error lights at least one ancilla:
+\begin{itemize}[nosep]
+  \item bit flips on $D_1,D_4$ light $A_2$; on $D_2,D_5$ they light $A_3$; on $D_3$
+        they light both;
+  \item phase flips are similar with $A_1$ and $A_4$.
+\end{itemize}
+So $d\ge2$, and the logicals have weight 2, so $d=2$. This is a detection code, like
+[[4,2,2]].
+
+\subsection*{Scaling up}
+
+\begin{eqbox}[title={Equation (47)}]
+\begin{equation}
+  [[n=\lambda^2+(\lambda-1)^2,\ k=1,\ d=\lambda]]\paper{47}
+\end{equation}
+\end{eqbox}
+
+\begin{center}
+\surfacelattice{5}\\[0.5em]
+\small The distance-3 code ($\lambda=3$), the paper's Fig.~10.
+\end{center}
+
+\begin{deriv}
+\begin{enumerate}
+  \item \textbf{Layout.} A distance-$\lambda$ code is a $(2\lambda-1)\times(2\lambda-1)$
+        checkerboard. For $\lambda=3$ that is $5\times5$, as pictured. Data and ancilla
+        qubits alternate.
+  \item \textbf{Count the data qubits.} Odd-numbered rows (1st, 3rd, \dots) start and
+        end with a data qubit and hold $\lambda$ of them. There are $\lambda$ such rows.
+        Even-numbered rows hold $\lambda-1$ data qubits, and there are $\lambda-1$ such
+        rows. So
+        \[n=\lambda\cdot\lambda+(\lambda-1)(\lambda-1)=\lambda^2+(\lambda-1)^2.\]
+        For $\lambda=3$: $9+4=13$.
+  \item \textbf{Count the ancillas.} They are everything else:
+        $m=(2\lambda-1)^2-n=4\lambda^2-4\lambda+1-(2\lambda^2-2\lambda+1)=2\lambda(\lambda-1)$.
+        For $\lambda=3$: $m=12$ ($A_1$ to $A_{12}$).
+  \item \textbf{Logical qubits.}
+        \[
+          k=n-m=\lambda^2+(\lambda-1)^2-2\lambda(\lambda-1)=\big(\lambda-(\lambda-1)\big)^2=1 .
+        \]
+        (This uses $a^2+b^2-2ab=(a-b)^2$.) A surface code always stores exactly one
+        logical qubit, whatever its size.
+  \item \textbf{Distance.} See the next paragraph.
+\end{enumerate}
+\end{deriv}
+
+\textbf{Why $d=\lambda$: chains and endpoints.} Place $X$ errors on a connected chain of
+data qubits. Each Z-ancilla in the middle of the chain touches \emph{two} flipped qubits
+(even), so it stays quiet. Only the ancillas at the two \emph{ends} of the chain light up.
+\begin{itemize}
+  \item If a chain stops in the middle of the lattice, its endpoints light up and it is
+        detected.
+  \item If a chain runs all the way from one edge of the lattice to the opposite edge,
+        it has no endpoint ancillas and is \emph{undetectable}. It is a logical operator.
+\end{itemize}
+The shortest edge-to-edge chain crosses $\lambda$ data qubits: $X_{D_1}X_{D_6}X_{D_{11}}$
+(left column, top to bottom) for $\bar X$, and $Z_{D_1}Z_{D_2}Z_{D_3}$ (top row, left to
+right) for $\bar Z$. So $d=\lambda$. To protect better, make the grid bigger.
+
+\begin{tryit}
+Verify $\bar X=X_{D_1}X_{D_6}X_{D_{11}}$ in the picture. The blue ancillas it touches are
+$A_3$ (neighbours $D_1,D_4,D_6$) and $A_8$ (neighbours $D_6,D_9,D_{11}$). Each shares 2 of
+its qubits, which is even. All other blue ancillas share none. So the syndrome is zero.
+\end{tryit}
+
+%=====================================================================
+\section{Practical considerations (\S6--7)}
+
+These sections are mostly descriptive. The quantitative statements are the following.
+
+\textbf{Decoding is hard (\S6.1).} $m$ checks give $2^m$ possible syndromes. A lookup
+table needs one entry per syndrome. For the distance-5 surface code, eq.~(47) with
+$\lambda=5$ gives $n=25+16=41$ and $m=n-k=40$, so the table would need
+$2^{40}\approx1.1\times10^{12}$ entries. That is about a trillion, too many. Practical
+decoders compute the answer instead. The standard one, \emph{minimum-weight perfect
+matching} (MWPM), pairs up the lit ancillas with the shortest possible chains, using the
+endpoint picture above.
+
+\textbf{Threshold (\S6.2).} If the physical error rate $p$ is below a \emph{threshold}
+$p_{th}$, making the code bigger makes the logical error rate smaller, as small as you
+like. Above the threshold, bigger codes make things \emph{worse}, because more qubits
+means more errors. For the surface code with perfect measurements, the paper quotes about
+10.9\% (theoretical upper bound) and about 10.3\% (achieved with MWPM).
+
+\textbf{Fault tolerance (\S6.3).} Real ancillas and gates are also noisy, so syndromes can
+themselves be wrong. Repeating the measurements and decoding in space \emph{and} time
+deals with this. With noisy measurements the surface-code threshold drops to about 1\%.
+
+\textbf{Universal gates (\S6.4).} To compute, and not just store, we need a gate set from
+which any computation can be built. The paper gives
+\[
+  \langle X,Z,Y,H,\CNOT,T\rangle,\qquad
+  T=\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}.
+\]
+$T$ is a ``quarter of a $Z$'': $T^2=\mathrm{diag}(1,i)$ and $T^4=\mathrm{diag}(1,-1)=Z$.
+It is the gate that is hardest to perform fault-tolerantly. (Background, not in the
+paper: without $T$, circuits of the other gates can be simulated efficiently on an
+ordinary computer, so $T$ is what gives a quantum computer its extra power.)
+
+\textbf{Code rate (\S7).} The rate is $R=k/n$, logical qubits per physical qubit:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Code & $R=k/n$ & corrects?\\
+\midrule
+$[[4,2,2]]$ & $1/2$ & detects only\\
+$[[5,1,2]]$ surface & $1/5$ & detects only\\
+Shor $[[9,1,3]]$ & $1/9$ & 1 error\\
+$[[13,1,3]]$ surface & $1/13$ & 1 error\\
+$[[41,1,5]]$ surface & $1/41$ & 2 errors\\
+\bottomrule
+\end{tabular}
+\end{center}
+For surface codes $R=1/(\lambda^2+(\lambda-1)^2)\to0$ as they grow. This poor rate is the
+price paid for using only nearest-neighbour checks, and it is the motivation the paper
+gives for researching other code families.

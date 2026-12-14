@@ -1,0 +1,342 @@
+\chapter{The three-qubit code and stabilizer codes (eqs.~25--31)}\label{ch:stab}
+
+%=====================================================================
+\section{The three-qubit code (\S3.1)}
+
+\textbf{Encoding.} Copy the basis label twice with two CNOTs:
+$\alpha\ket0+\beta\ket1\mapsto\alpha\ket{000}+\beta\ket{111}$.
+\begin{center}
+\begin{quantikz}
+\lstick{$\ket\psi_1$} & \ctrl{1} & \ctrl{2} & \qw\rstick[wires=3]{$\ket\psi_L$}\\
+\lstick{$\ket0_2$} & \targ{} & \qw & \qw\\
+\lstick{$\ket0_3$} & \qw & \targ{} & \qw
+\end{quantikz}
+\end{center}
+Check it branch by branch. In the $\ket0$ branch neither CNOT fires, giving $\ket{000}$.
+In the $\ket1$ branch both fire, giving $\ket{111}$.
+
+\begin{eqbox}[title={Equation (25)}]
+\begin{equation}
+\begin{aligned}
+  \cC&=\Span\{\ket{000},\ket{111}\}, & \cF_1&=\Span\{\ket{100},\ket{011}\},\\
+  \cF_2&=\Span\{\ket{010},\ket{101}\}, & \cF_3&=\Span\{\ket{001},\ket{110}\}
+\end{aligned}\paper{25}
+\end{equation}
+\end{eqbox}
+
+\begin{warn}
+The paper prints $\cF_1=\Span\{\ket{100},\ket{110}\}$. That is a typo, and the correct
+second state is $\ket{011}$. Note that $\ket{110}$ already appears in $\cF_3$.
+\end{warn}
+
+\begin{deriv}
+\begin{enumerate}
+  \item $\cF_i$ is ``where the codespace goes when qubit $i$ is flipped'', so apply $X_i$
+        to both codewords.
+  \item $i=1$: $X_1\ket{000}=\ket{100}$ and $X_1\ket{111}=\ket{011}$.
+  \item $i=2$: $\ket{010}$ and $\ket{101}$.
+  \item $i=3$: $\ket{001}$ and $\ket{110}$.
+  \item Count: the four spaces contain $2+2+2+2=8$ different strings. These are all
+        $2^3=8$ strings of 3 bits, each exactly once. So the spaces are mutually
+        orthogonal and together fill the whole 8-dimensional space.
+\end{enumerate}
+\end{deriv}
+
+\begin{idea}
+Each possible single-bit error sends the code into its own separate ``room''. If we can
+ask ``which room are we in?'' without looking at the data, we know which qubit flipped
+and can flip it back.
+\end{idea}
+
+\subsection*{Which room? Two parity checks}
+We use two stabilizers, $Z_1Z_2$ (``do bits 1 and 2 agree?'') and $Z_2Z_3$ (``do bits 2
+and 3 agree?''). Each is measured with its own ancilla by exactly the circuit of
+\S\ref{sec:eq19}. This is the paper's Fig.~3:
+\begin{center}
+\begin{quantikz}
+\lstick[wires=3]{$E\ket\psi_L$} & \qw & \gate[2]{Z_1Z_2} & \qw & \qw & \qw\\
+ & \qw & & \gate[2]{Z_2Z_3} & \qw & \qw\\
+ & \qw & \qw & & \qw & \qw\\
+\lstick{$\ket0_{A_1}$} & \gate{H} & \ctrl{-2} & \qw & \gate{H} & \meter{}\\
+\lstick{$\ket0_{A_2}$} & \gate{H} & \qw & \ctrl{-2} & \gate{H} & \meter{}
+\end{quantikz}
+\end{center}
+
+\textbf{Table 2 derived.} A syndrome bit is 1 exactly when the error anticommutes with
+that check, that is, when it clashes with it on an odd number of qubits
+(Fact~\ref{fact:count}). Equivalently, apply the error to $\ket{000}$ and ask whether the
+two bits in each check agree.
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+Error $E$ & $E\ket{000}$ & bits 1,2 agree? & bits 2,3 agree? & Syndrome $s_1s_2$ & Fix\\
+\midrule
+none & $\ket{000}$ & yes & yes & 00 & nothing\\
+$X_1$ & $\ket{100}$ & no & yes & 10 & $X_1$\\
+$X_2$ & $\ket{010}$ & no & no & 11 & $X_2$\\
+$X_3$ & $\ket{001}$ & yes & no & 01 & $X_3$\\
+\midrule
+$X_1X_2$ & $\ket{110}$ & yes & no & 01 & (wrong)\\
+$X_2X_3$ & $\ket{011}$ & no & yes & 10 & (wrong)\\
+$X_1X_3$ & $\ket{101}$ & no & no & 11 & (wrong)\\
+$X_1X_2X_3$ & $\ket{111}$ & yes & yes & 00 & (invisible)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The four single-flip cases (top block) produce four \emph{different} syndromes, so the
+syndrome tells us which qubit to flip back: the code corrects one error. Each double flip
+gives the same syndrome as a single flip on the remaining qubit, so the decoder ``fixes''
+the wrong qubit and creates a triple flip, $X_1X_2X_3$. That is a logical error, as the
+next equation shows.
+
+%=====================================================================
+\section{Quantum code distance (\S3.2)}
+
+\textbf{Definition.} A \emph{logical operator} is an error that maps one valid codeword to
+another. It passes every check (syndrome all zeros) yet changes the data. The
+\emph{distance} $d$ is the smallest number of qubits such an error must touch, which is
+the same idea as the classical distance in eq.~(2).
+
+\begin{eqbox}[title={Equation (26)}]
+\begin{equation}
+  \bar X=X_1X_2X_3,\qquad \bar X\ket0_L=\ket1_L\ \text{and}\ \bar X\ket1_L=\ket0_L\paper{26}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+$X_1X_2X_3$ flips all three bits: $\ket{000}\mapsto\ket{111}$ and back. It clashes with
+$Z_1Z_2$ on 2 qubits and with $Z_2Z_3$ on 2 qubits, so it commutes with both and its
+syndrome is 00 (last row of the table). It acts on 3 qubits, and no smaller bit-flip
+error does this, so against bit flips $d=3$.
+\end{deriv}
+
+The bar over $X$ means ``logical'': it does to the encoded qubit what $X$ does to a bare
+qubit.
+
+\begin{eqbox}[title={Equation (27)}]
+\begin{equation}
+  \ket+=\tfrac1{\sqrt2}(\ket0+\ket1)\quad\text{and}\quad\ket-=\tfrac1{\sqrt2}(\ket0-\ket1)
+  \paper{27}
+\end{equation}
+\end{eqbox}
+These are the states defined in \S\ref{sec:gates}. The fact used next is that a phase
+flip swaps them:
+\[
+  Z\ket+=\tfrac1{\sqrt2}(Z\ket0+Z\ket1)=\tfrac1{\sqrt2}(\ket0-\ket1)=\ket- .
+\]
+\begin{idea}
+In the $+/-$ view, $Z$ behaves exactly like a bit flip. So phase flips are bit flips in
+disguise, seen from a rotated viewpoint.
+\end{idea}
+
+\begin{eqbox}[title={Equation (28)}]
+\begin{equation}
+  \ket+_L=\tfrac1{\sqrt2}(\ket{000}+\ket{111})\quad\text{and}\quad
+  \ket-_L=\tfrac1{\sqrt2}(\ket{000}-\ket{111})\paper{28}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+Encode $\ket\pm$: with $\alpha=\tfrac1{\sqrt2}$ and $\beta=\pm\tfrac1{\sqrt2}$, the
+encoded state is $\alpha\ket{000}+\beta\ket{111}$.
+\end{deriv}
+
+\textbf{The problem it reveals.}
+\[
+  Z_1\ket+_L=\tfrac1{\sqrt2}\big(Z_1\ket{000}+Z_1\ket{111}\big)
+  =\tfrac1{\sqrt2}(\ket{000}-\ket{111})=\ket-_L .
+\]
+A phase flip on \emph{one} qubit changes the encoded data. Does any check notice? $Z_1$
+commutes with $Z_1Z_2$ and $Z_2Z_3$ (no clashes, since $Z$ against $Z$ is not a clash).
+So the syndrome is 00 and the error is invisible. A logical operator of weight 1 means
+$d=1$: the three-qubit code gives \emph{no} protection against phase flips. A real
+quantum code must catch both kinds of error. That is the job of the stabilizer codes in
+the rest of the paper.
+
+%=====================================================================
+\section{Stabilizer codes in general (\S4)}
+
+\textbf{Notation $[[n,k,d]]$.} The double brackets mark a quantum code that uses $n$
+physical qubits to protect $k$ logical qubits with distance $d$. So far:
+\begin{itemize}[nosep]
+  \item the two-qubit code is $[[2,1,1]]$ as a quantum code (distance 2 against bit flips
+        only);
+  \item the three-qubit code is $[[3,1,1]]$ (distance 3 against bit flips only).
+\end{itemize}
+
+\textbf{The general recipe (paper's Fig.~4).}
+\begin{enumerate}[nosep]
+  \item Take $k$ data qubits and $m=n-k$ extra qubits in $\ket0$, and \emph{encode}
+        them into $\ket\psi_L$.
+  \item Errors $E$ happen.
+  \item For each of the $m$ stabilizers $P_1,\dots,P_m$, measure it with its own
+        ancilla using the circuit of \S\ref{sec:eq19}.
+  \item The $m$ ancilla results form the \emph{syndrome}, an $m$-bit string.
+\end{enumerate}
+\begin{center}
+\begin{quantikz}
+\lstick[wires=2]{$\ket\psi_L$} & \gate[2]{E} & \gate[2]{P_1} & \gate[2]{P_2} & \qw & \qw\\
+ & & & & \qw & \qw\\
+\lstick{$\ket0_{A_1}$} & \gate{H} & \ctrl{-1} & \qw & \gate{H} & \meter{}\\
+\lstick{$\ket0_{A_2}$} & \gate{H} & \qw & \ctrl{-2} & \gate{H} & \meter{}
+\end{quantikz}
+\end{center}
+(Only two stabilizers are drawn. The pattern repeats for all $m$.)
+
+\begin{eqbox}[title={Equation (29)}]
+\begin{equation}
+  E\ket\psi_L\ket0_{A_i}\xrightarrow{\text{syndrome extraction}}
+  \tfrac12(\id^{\otimes n}+P_i)E\ket\psi_L\ket0_{A_i}
+  +\tfrac12(\id^{\otimes n}-P_i)E\ket\psi_L\ket1_{A_i}\paper{29}
+\end{equation}
+\end{eqbox}
+
+\textbf{Symbols.} $\id^{\otimes n}=\id\otimes\cdots\otimes\id$ is the identity on all $n$
+qubits. $P_i$ is the $i$-th stabilizer and $A_i$ its ancilla.
+
+\begin{deriv}
+Repeat the four steps of eq.~(19) word for word, with $Z_1Z_2$ replaced by $P_i$. Nothing
+in that derivation used anything specific about $Z_1Z_2$, so eq.~(29) holds for any
+$P_i$. The interpretation needs $P_i^2=\id$ and $P_i^\dagger=P_i$, so that
+$\tfrac12(\id\pm P_i)$ are projectors (Fact~\ref{fact:proj}). Every Pauli string has both
+properties.
+\end{deriv}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!70!black,title={\bfseries The rule
+that runs all of QEC}]
+\[
+  s_i=\begin{cases}0 & \text{if $E$ commutes with $P_i$,}\\
+  1 & \text{if $E$ anticommutes with $P_i$.}\end{cases}
+\]
+This follows from the sliding lemma (Fact~\ref{fact:slide}): one of the two branches in
+eq.~(29) is exactly zero, so the outcome is certain.
+\end{tcolorbox}
+
+%=====================================================================
+\section{What makes a set of operators a stabilizer (\S4.1)}
+
+First, a precise definition of ``Pauli string''.
+
+\textbf{The Pauli group $\cG_n$.} This is all tensor products of $n$ matrices chosen from
+$\{\id,X,Y,Z\}$, times one of the four phases $\pm1,\pm i$. For example,
+$X\otimes\id\otimes Z=X_1Z_3\in\cG_3$. (Details at eq.~(B1).)
+
+\begin{eqbox}[title={Equation (30)}]
+\begin{equation}
+  \cS=\{P_i\in\cG_n\mid P_i\ket\psi_L=(+1)\ket\psi_L\ \forall\ket\psi_L\ \wedge\
+  [P_i,P_j]=0\ \forall(i,j)\}\paper{30}
+\end{equation}
+\end{eqbox}
+
+\textbf{Reading the symbols.}
+\begin{itemize}[nosep]
+  \item $\{\ldots\mid\ldots\}$ means ``the set of \ldots{} such that \ldots''.
+  \item $\forall$ means ``for all'' and $\wedge$ means ``and''.
+  \item $[A,B]=AB-BA$ is the \emph{commutator}. $[A,B]=0$ means $A$ and $B$ commute.
+\end{itemize}
+In words: $\cS$ is the set of Pauli strings that leave \emph{every} codeword unchanged
+and all commute with one another.
+
+\textbf{Why must stabilizers commute? (Not proved in the paper.)}
+Suppose $P_i$ and $P_j$ both stabilize a codeword $\ket\psi_L\neq0$ but anticommute,
+$P_iP_j=-P_jP_i$. Then
+\[
+  \ket\psi_L=P_i\ket\psi_L=P_iP_j\ket\psi_L=-P_jP_i\ket\psi_L=-P_j\ket\psi_L=-\ket\psi_L .
+\]
+A vector equal to minus itself is zero, which is a contradiction. So commuting is not an
+extra demand. It is forced by having any codeword at all.
+
+\textbf{Two more consequences.}
+\begin{itemize}[nosep]
+  \item $-\id$ is never a stabilizer, since $-\id\ket\psi=\ket\psi$ is impossible for a
+        non-zero vector.
+  \item If $P$ and $Q$ stabilize everything, so does $PQ$:
+        $PQ\ket\psi_L=P\ket\psi_L=\ket\psi_L$. So $\cS$ is closed under multiplication,
+        and that makes it a \emph{group}.
+\end{itemize}
+
+\begin{eqbox}[title={Equation (31)}]
+\begin{equation}
+  \cS=\langle G_1,G_2,\ldots,G_m\rangle\paper{31}
+\end{equation}
+\end{eqbox}
+
+\textbf{Symbols.} $\langle\ldots\rangle$ means ``everything you can get by multiplying
+these together''. The $G_i$ are \emph{generators}. A set is \emph{minimal} if no
+generator is a product of the others.
+
+\textbf{Example.} For the three-qubit code, $Z_1Z_3$ is also a stabilizer, but
+$Z_1Z_3=Z_1Z_2\cdot Z_2Z_3$ (the $Z_2$'s cancel because $Z^2=\id$). So
+$\{Z_1Z_2,Z_2Z_3\}$ is a minimal generating set and $\{Z_1Z_2,Z_2Z_3,Z_1Z_3\}$ is not.
+Measuring a redundant generator tells you nothing new.
+
+\subsection*{The counting rule $k=n-m$ (used throughout, not proved in the paper)}
+
+\textbf{Intuitive version.} The full space of $n$ qubits has dimension $2^n$. Each
+independent stabilizer splits the space into two equal halves, its $+1$ and $-1$
+eigenspaces, and the code keeps only the $+1$ half. After $m$ independent splits,
+$2^n/2^m=2^{n-m}$ dimensions remain. A space of dimension $2^k$ holds $k$ qubits, so
+\[
+  \boxed{k=n-m.}
+\]
+
+\textbf{Precise version (for mathematicians).} The \emph{trace} $\Tr$ of a matrix is the
+sum of its diagonal entries. For a projector, the trace equals the dimension of the space
+it projects onto, since its eigenvalues are 1 (as many times as that dimension) and 0.
+\begin{enumerate}
+  \item The projector onto the codespace is
+        $\Pi=\prod_{i=1}^m\tfrac12(\id+G_i)$, the product of the ``keep $+1$''
+        projectors of all the generators (Fact~\ref{fact:proj}). They commute, so the
+        order does not matter.
+  \item Expand the product. Each term picks either $\id$ or $G_i$ from every factor, so
+        the terms are all $2^m$ products of generators, that is, every element of $\cS$
+        exactly once: $\Pi=2^{-m}\sum_{S\in\cS}S$.
+  \item $\Tr(A\otimes B)=\Tr A\cdot\Tr B$, and $X$, $Y$, $Z$ each have trace 0. So every
+        Pauli string other than $\id$ has trace 0, and $\Tr\id^{\otimes n}=2^n$.
+  \item Therefore $\dim\cC=\Tr\Pi=2^{-m}\cdot2^n=2^{n-m}$.
+\end{enumerate}
+Independence matters in step 2. If one generator were a product of others, some terms
+would repeat, possibly including $-\id$, and the count would break.
+
+\begin{tryit}
+Three-qubit code: $n=3$ and $m=2$ ($Z_1Z_2$, $Z_2Z_3$), so $k=1$. The codespace is
+$\Span\{\ket{000},\ket{111}\}$, which has dimension $2=2^1$. Correct. The syndrome has
+$m=2$ bits, giving $2^2=4$ possible syndromes, one per ``room'' in eq.~(25).
+\end{tryit}
+
+%=====================================================================
+\section{Logical operators (\S4.2)}
+
+For each logical qubit $i$, a code has a logical $\bar X_i$ and a logical $\bar Z_i$:
+Pauli strings that act on the encoded data the way $X$ and $Z$ act on a bare qubit. The
+paper lists two properties.
+
+\textbf{(1) They commute with every stabilizer.} Why: a logical operator must keep valid
+codewords valid. If $\bar L$ commutes with every $P_j$ and $\ket\psi_L$ is a codeword,
+then
+\[
+  P_j(\bar L\ket\psi_L)=\bar LP_j\ket\psi_L=\bar L\ket\psi_L,
+\]
+so $\bar L\ket\psi_L$ is still stabilized by every $P_j$ and is still a codeword. As a
+consequence, its syndrome is all zeros: \emph{logical operators are exactly the
+undetectable errors that do damage}.
+
+\textbf{(2) $\bar X_i$ and $\bar Z_i$ anticommute:}
+$[\bar X_i,\bar Z_i]_+=\bar X_i\bar Z_i+\bar Z_i\bar X_i=0$. ($[A,B]_+=AB+BA$ is the
+\emph{anticommutator}.) Why: bare $X$ and $Z$ anticommute (Fact~\ref{fact:pauli}), and
+the encoded versions must obey the same algebra or they would not behave like a qubit.
+Logical operators for \emph{different} logical qubits commute, just as $X_1$ and $Z_2$
+do.
+
+\textbf{(3) Multiplying by a stabilizer changes nothing.} For any stabilizer $P_j$,
+\[
+  \bar L_iP_j\ket\psi_L=\bar L_i\ket\psi_L .
+\]
+So $\bar L_iP_j$ is an equally valid logical operator, and a logical operator is only
+defined ``up to stabilizers''. This is why the paper says ``a possible choice'' of logical
+operators.
+
+\textbf{Distance, precisely.}
+\[
+  d=\min\{\text{weight of }L : L\text{ commutes with all of }\cS,\ L\notin\cS\},
+\]
+where the weight is the number of qubits on which $L$ is not $\id$. (Stabilizers
+themselves are harmless: they also commute with everything but do nothing to codewords.)

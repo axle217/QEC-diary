@@ -1,0 +1,561 @@
+\chapter{The toolkit: everything the paper assumes}\label{ch:toolkit}
+
+This chapter builds, from nothing, every concept the paper uses. Each section ends with
+the one or two facts that later chapters depend on.
+
+%=====================================================================
+\section{Complex numbers}\label{sec:complex}
+
+Quantum states are written with \emph{complex numbers}, so we start there.
+
+\begin{definition}
+The \emph{imaginary unit} $i$ is a number with $i^2=-1$. A \emph{complex number} is
+$z=a+bi$, where $a$ and $b$ are ordinary real numbers. $a$ is the real part and $b$ the
+imaginary part.
+\end{definition}
+
+Arithmetic works as usual, with $i^2=-1$ applied wherever it appears:
+\[
+  (1+2i)(3-i)=3-i+6i-2i^2=3+5i+2=5+5i .
+\]
+
+\textbf{Conjugate and size.} The \emph{complex conjugate} of $z=a+bi$ is $z^*=a-bi$.
+The \emph{modulus} (size) is $|z|=\sqrt{a^2+b^2}$. The identity used constantly is
+\[
+  |z|^2=z^*z=(a-bi)(a+bi)=a^2+b^2 .
+\]
+For real numbers this is the usual absolute value, and $|z|^2$ is always a non-negative
+real number. That matters because quantum probabilities are $|z|^2$.
+
+\textbf{Phases.} Euler's formula defines $e^{i\phi}=\cos\phi+i\sin\phi$ for a real angle
+$\phi$. Its size is
+\[
+  |e^{i\phi}|^2=\cos^2\phi+\sin^2\phi=1 .
+\]
+A number of size 1 like this is called a \emph{phase}. Useful special values:
+$e^{i0}=1$, $e^{i\pi}=-1$, $e^{i\pi/2}=i$ and $e^{i\pi/4}=\tfrac{1+i}{\sqrt2}$.
+Every complex number can be written $z=|z|e^{i\phi}$, as a size times a phase.
+
+\begin{idea}
+A complex number is an arrow in the plane. $|z|$ is its length and the phase is its
+direction. Multiplying by a phase rotates the arrow without changing its length. The
+signs $+1$ and $-1$ are the two simplest phases, and nearly all phases in this paper are
+just $\pm1$ or $\pm i$.
+\end{idea}
+
+%=====================================================================
+\section{Vectors and matrices}\label{sec:vectors}
+
+\textbf{Vectors.} A (column) vector is a list of numbers stacked vertically, such as
+$v=\begin{pmatrix}v_1\\v_2\end{pmatrix}$. You add vectors entry by entry and multiply by
+a number entry by entry.
+
+\textbf{Matrices acting on vectors.} A $2\times2$ matrix acts on a 2-vector by
+\[
+  \begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}v_1\\v_2\end{pmatrix}
+  =\begin{pmatrix}av_1+bv_2\\cv_1+dv_2\end{pmatrix}.
+\]
+Each output entry is a row of the matrix ``dotted'' with the vector. Bigger matrices work
+the same way.
+
+\textbf{Matrix times matrix.} The product $AB$ means ``first $B$, then $A$'':
+$(AB)v=A(Bv)$. Entry $(r,c)$ of $AB$ is row $r$ of $A$ dotted with column $c$ of $B$.
+\begin{warn}
+\textbf{Order matters.} In general $AB\neq BA$, and this single fact drives the whole
+theory of quantum error correction. Also notice that in $ABv$ the matrix \emph{closest to
+the vector acts first}. Equations are therefore read right to left, while circuit
+diagrams (\S\ref{sec:circuits}) are read left to right.
+\end{warn}
+
+\textbf{Linearity.} Every matrix satisfies $A(\alpha v+\beta w)=\alpha Av+\beta Aw$. In
+practice: to apply a matrix to a sum, apply it to each piece and add the results. We use
+this on nearly every page.
+
+\textbf{The identity.} $\id=\begin{pmatrix}1&0\\0&1\end{pmatrix}$ does nothing:
+$\id v=v$. (The paper writes the identity as a double-struck ``1''; here it is written $\id$. Same thing.)
+
+\textbf{Conjugate transpose.} $A^\dagger$ (read ``A-dagger'') is $A$ flipped across its
+diagonal, with every entry conjugated. For a column vector, $v^\dagger$ is the row
+$(v_1^*,\ v_2^*)$.
+
+%=====================================================================
+\section{Length, angle and orthogonality}\label{sec:inner}
+
+\begin{definition}
+The \emph{inner product} of two vectors is
+$\langle v,w\rangle=v^\dagger w=v_1^*w_1+v_2^*w_2+\cdots$.
+The \emph{length} (norm) is $\|v\|=\sqrt{\langle v,v\rangle}=\sqrt{|v_1|^2+|v_2|^2+\cdots}$.
+\end{definition}
+
+\begin{itemize}
+  \item The conjugate on the first vector makes $\langle v,v\rangle$ a real,
+        non-negative number, which is a sensible ``length squared''.
+  \item Two vectors are \emph{orthogonal} (perpendicular) if $\langle v,w\rangle=0$.
+  \item A vector is \emph{normalised} (a unit vector) if $\|v\|=1$.
+  \item A \emph{basis} is a set of vectors from which every vector can be built as a
+        combination. An \emph{orthonormal} basis is one whose vectors are unit length
+        and mutually orthogonal.
+\end{itemize}
+
+\textbf{The span.} $\Span\{v,w\}$ is the set of all combinations $\alpha v+\beta w$. If
+$v$ and $w$ are orthonormal, this set is a 2-dimensional ``flat sheet'' (a
+\emph{subspace}) inside the bigger space.
+
+%=====================================================================
+\section{Dirac's bracket notation}\label{sec:dirac}
+
+Physicists write vectors in a special notation that the whole paper uses.
+
+\begin{itemize}
+  \item A column vector is written $\ket{v}$ and called a \emph{ket}. The label inside is
+        just a name.
+  \item Its conjugate transpose (a row) is written $\bra{v}$ and called a \emph{bra}.
+  \item The inner product is $\braket{v}{w}$ (a ``bra-ket''), which is a single number.
+  \item The outer product $\ketbra{v}{w}$ (column times row) is a \emph{matrix}.
+\end{itemize}
+
+The two most important kets are
+\[
+  \ket0=\begin{pmatrix}1\\0\end{pmatrix},\qquad \ket1=\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+They are orthonormal: $\braket00=\braket11=1$ and $\braket01=0$. They are called the
+\emph{computational basis}.
+
+\begin{tryit}
+Compute the outer product $\ketbra00$:
+\[
+  \ketbra00=\begin{pmatrix}1\\0\end{pmatrix}\begin{pmatrix}1&0\end{pmatrix}
+  =\begin{pmatrix}1&0\\0&0\end{pmatrix}.
+\]
+Apply it to $\alpha\ket0+\beta\ket1$ and you get $\alpha\ket0$. It keeps the $\ket0$ part
+and kills the $\ket1$ part. Matrices like this are called \emph{projectors}. Likewise
+$\ketbra11=\begin{pmatrix}0&0\\0&1\end{pmatrix}$ keeps only the $\ket1$ part, and
+$\ketbra00+\ketbra11=\id$.
+\end{tryit}
+
+%=====================================================================
+\section{The qubit}\label{sec:qubit}
+
+\begin{definition}
+A \emph{qubit} is a physical system whose state is a unit vector in a 2-dimensional
+complex space:
+\[
+  \ket\psi=\alpha\ket0+\beta\ket1=\begin{pmatrix}\alpha\\\beta\end{pmatrix},
+  \qquad |\alpha|^2+|\beta|^2=1 .
+\]
+$\alpha$ and $\beta$ are complex numbers called \emph{amplitudes}.
+\end{definition}
+
+A classical bit is either 0 or 1. A qubit can be in a \emph{superposition}: both
+amplitudes are non-zero at once. This is \emph{not} ``secretly 0 or secretly 1 and we
+don't know which''. The two amplitudes can interfere, adding or cancelling like waves,
+and that is what makes quantum computing different.
+
+\subsection*{Measurement (the Born rule)}
+\begin{fact}[Measurement]\label{fact:born}
+Measuring a qubit in the computational basis gives
+\begin{itemize}[nosep]
+  \item outcome 0 with probability $|\alpha|^2$, after which the state \emph{becomes}
+        $\ket0$;
+  \item outcome 1 with probability $|\beta|^2$, after which the state becomes $\ket1$.
+\end{itemize}
+\end{fact}
+The two probabilities must add up to 1, which is why we require $|\alpha|^2+|\beta|^2=1$.
+The jump to $\ket0$ or $\ket1$ is called \emph{collapse}. The original amplitudes are
+destroyed, so measuring a qubit directly destroys the information stored in it. This is
+the central difficulty that error correction must get around.
+
+\textbf{Global phase does not matter.} The states $\ket\psi$ and $e^{i\gamma}\ket\psi$
+give identical probabilities, because $|e^{i\gamma}\alpha|^2=|\alpha|^2$. They are
+physically the same state. \emph{Relative} phases do matter, though:
+$\tfrac1{\sqrt2}(\ket0+\ket1)$ and $\tfrac1{\sqrt2}(\ket0-\ket1)$ are different states
+(\S\ref{sec:gates} shows how to tell them apart).
+
+%=====================================================================
+\section{Many qubits: the tensor product}\label{sec:tensor}
+
+With two classical bits there are four possibilities: 00, 01, 10, 11. With two qubits,
+each of those becomes a basis vector, and the general state is a superposition of all
+four:
+\[
+  \ket\Psi=c_{00}\ket{00}+c_{01}\ket{01}+c_{10}\ket{10}+c_{11}\ket{11},
+  \qquad \sum|c|^2=1 .
+\]
+With $n$ qubits there are $2^n$ basis vectors, one per $n$-bit string. The space grows
+exponentially.
+
+\textbf{How the pieces combine.} The \emph{tensor product} $\otimes$ (also called the
+Kronecker product) glues single-qubit vectors together:
+\[
+  \begin{pmatrix}a_0\\a_1\end{pmatrix}\otimes\begin{pmatrix}b_0\\b_1\end{pmatrix}
+  =\begin{pmatrix}a_0b_0\\a_0b_1\\a_1b_0\\a_1b_1\end{pmatrix}.
+\]
+Every entry of the first vector multiplies the whole second vector. On basis states,
+$\ket0\otimes\ket1=\ket{01}$, and so on. Labels are read left to right as qubit 1, qubit
+2, \dots{} (paper, Appendix~A). The tensor product distributes over sums like ordinary
+multiplication, except that \emph{order must be kept}:
+\[
+  (\alpha\ket0+\beta\ket1)\otimes\ket0=\alpha\ket{00}+\beta\ket{10}.
+\]
+
+\begin{definition}
+A many-qubit state is a \emph{product state} if it can be written as
+$\ket{a}\otimes\ket{b}\otimes\cdots$. Otherwise it is \emph{entangled}.
+\end{definition}
+\begin{tryit}
+Show that $\tfrac1{\sqrt2}(\ket{00}+\ket{11})$ is entangled. Suppose it equals
+$(a_0\ket0+a_1\ket1)\otimes(b_0\ket0+b_1\ket1)$. Matching coefficients gives
+$a_0b_0=a_1b_1=\tfrac1{\sqrt2}$, so all four numbers are non-zero, and
+$a_0b_1=a_1b_0=0$, so one of them is zero. Contradiction.
+\end{tryit}
+
+\begin{idea}
+In an entangled state the information is stored in the \emph{correlations} between
+qubits, not in any single qubit. Look at one qubit of $\tfrac1{\sqrt2}(\ket{00}+\ket{11})$
+alone and it is a perfect coin flip: no information. The information is in the fact that
+the two always agree. Quantum codes hide information in exactly this way.
+\end{idea}
+
+\subsection*{Operators on one qubit of many}
+To apply a single-qubit matrix $A$ to qubit 2 of a 3-qubit system and leave the others
+alone, use $\id\otimes A\otimes\id$. The paper shortens this to $A_2$. The subscript names
+the qubit, and every unnamed qubit gets $\id$. For example, $X_1Z_3$ on four qubits means
+$X\otimes\id\otimes Z\otimes\id$. Operators on \emph{different} qubits never interfere,
+so their order does not matter: $X_1Z_3=Z_3X_1$.
+
+On a basis state, simply act on each named qubit's label:
+\[
+  X_2\ket{000}=\ket0\otimes X\ket0\otimes\ket0=\ket{010}.
+\]
+
+%=====================================================================
+\section{Quantum gates}\label{sec:gates}
+
+A computation changes the state by applying a matrix $U$, called a \emph{gate}.
+
+\begin{fact}
+Gates must be \emph{unitary}: $U^\dagger U=\id$. This is exactly the condition that $U$
+preserves lengths and inner products, $\langle Uv,Uw\rangle=\langle v,w\rangle$. A unitary
+therefore always turns a unit vector into a unit vector, so probabilities still add up to
+1.
+\end{fact}
+
+\subsection*{The four gates used throughout}
+\renewcommand{\arraystretch}{1.6}
+\begin{center}
+\begin{tabular}{l c l l}
+\toprule
+Name & Matrix & On $\ket0$ & On $\ket1$\\
+\midrule
+Identity $\id$ & $\begin{pmatrix}1&0\\0&1\end{pmatrix}$ & $\ket0$ & $\ket1$\\
+Pauli $X$ (bit flip, ``NOT'') & $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ & $\ket1$ & $\ket0$\\
+Pauli $Z$ (phase flip) & $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ & $\ket0$ & $-\ket1$\\
+Pauli $Y$ & $\begin{pmatrix}0&-i\\i&0\end{pmatrix}$ & $i\ket1$ & $-i\ket0$\\
+Hadamard $H$ & $\tfrac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ &
+  $\tfrac1{\sqrt2}(\ket0+\ket1)$ & $\tfrac1{\sqrt2}(\ket0-\ket1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\renewcommand{\arraystretch}{1}
+
+\textbf{How to read the table.} The result of a matrix acting on $\ket0$ is its first
+column, and on $\ket1$ its second column. For example,
+$X\ket0=\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix}=\begin{pmatrix}0\\1\end{pmatrix}=\ket1$.
+
+\textbf{The plus and minus states.} We give names to the outputs of $H$:
+\[
+  \ket+=\tfrac1{\sqrt2}(\ket0+\ket1),\qquad \ket-=\tfrac1{\sqrt2}(\ket0-\ket1).
+\]
+Measured in the computational basis, both give 0 or 1 with probability $\tfrac12$ each,
+so on their own they look identical. Apply $H$ again, though, and $H\ket+=\ket0$ while
+$H\ket-=\ket1$, so they are completely distinguishable. $H$ swaps between the ``0/1''
+view and the ``$+/-$'' view.
+
+\begin{tryit}
+Verify $H\ket+=\ket0$:
+$H\ket+=\tfrac1{\sqrt2}(H\ket0+H\ket1)=\tfrac12\big[(\ket0+\ket1)+(\ket0-\ket1)\big]=\ket0$.
+The $\ket1$ parts cancel. This cancellation is \emph{interference}.
+\end{tryit}
+
+\begin{fact}[Pauli facts]\label{fact:pauli}
+Each of $X,Y,Z,H$ is its own inverse: $X^2=Y^2=Z^2=H^2=\id$. Each also equals its own
+conjugate transpose ($P^\dagger=P$, called \emph{Hermitian}). The Paulis multiply as
+\[
+  XZ=-ZX,\quad XY=iZ,\quad YZ=iX,\quad ZX=iY,\quad Y=iXZ .
+\]
+$H$ swaps $X$ and $Z$: $HXH=Z$ and $HZH=X$.
+\end{fact}
+\begin{tryit}
+$XZ=\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ and
+$ZX=\begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}
+=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$. The second is minus the first, so
+$XZ=-ZX$.
+\end{tryit}
+
+%=====================================================================
+\section{Circuit diagrams}\label{sec:circuits}
+
+A circuit diagram draws one horizontal wire per qubit. Time flows \textbf{left to right}.
+Boxes are gates, and the meter symbol on the right is a measurement. Double lines carry
+classical bits (measurement results).
+
+\begin{center}
+\begin{quantikz}
+\lstick{$\ket\psi$} & \gate{Z} & \gate{X} & \qw \rstick{$XZ\ket\psi$}
+\end{quantikz}
+\end{center}
+Here $Z$ acts first, so in formula form it sits \emph{closest to the ket}: $XZ\ket\psi$.
+This reversal (diagram left to right, formula right to left) is the most common source of
+confusion for newcomers.
+
+%=====================================================================
+\section{Controlled gates: the key to equation (19)}\label{sec:controlled}
+
+The paper uses controlled gates everywhere but defines them in a single sentence. Here is
+the full story.
+
+\subsection{Definition}
+A \emph{controlled}-$U$ gate acts on two groups of qubits: a \emph{control} qubit and one
+or more \emph{target} qubits.
+
+\begin{definition}[Controlled-$U$]\label{def:cu}
+On basis states of the control:
+\[
+  \boxed{\ C\text{-}U\ \ket0_c\ket t=\ket0_c\ket t,\qquad
+         C\text{-}U\ \ket1_c\ket t=\ket1_c\,\big(U\ket t\big).\ }
+\]
+If the control is $\ket0$, nothing happens. If the control is $\ket1$, $U$ is applied to
+the target. The control itself is never changed.
+\end{definition}
+
+As one formula, using the projectors of \S\ref{sec:dirac}:
+\[
+  C\text{-}U=\ketbra00_c\otimes\id+\ketbra11_c\otimes U .
+\]
+The first term means ``if the control is 0, do nothing'' and the second means ``if it is
+1, do $U$''.
+
+\subsection{Why ``only on $\ket1$''?}
+This is a \textbf{convention}: a definition, not a law of nature. It is chosen to copy the
+classical ``if'' statement: \texttt{if (c == 1) apply U}. In diagrams a filled dot
+$\bullet$ marks the control. A gate that fires on $\ket0$ instead also exists (drawn with
+an open circle $\circ$), but the paper never uses one. Every controlled gate in the paper
+fires only when its control is $\ket1$.
+
+\begin{center}
+\begin{quantikz}
+\lstick{control $c$} & \ctrl{1} & \qw \\
+\lstick{target $t$} & \gate{U} & \qw
+\end{quantikz}
+\qquad\qquad
+\begin{quantikz}
+\lstick{control} & \ctrl{1} & \qw \\
+\lstick{target} & \targ{} & \qw
+\end{quantikz}
+\end{center}
+The right-hand symbol, $\oplus$ on the target, is the \textbf{CNOT}: controlled-$X$. It
+flips the target bit exactly when the control is 1:
+\[
+  \CNOT\ket{c,t}=\ket{c,\ t\oplus c},
+\]
+where $\oplus$ is addition mod 2 (XOR): $0\oplus0=0$, $0\oplus1=1\oplus0=1$ and
+$1\oplus1=0$. Its full matrix, with basis order $\ket{00},\ket{01},\ket{10},\ket{11}$, is
+\[
+  \CNOT=\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}
+  =\begin{pmatrix}\id&0\\0&X\end{pmatrix}.
+\]
+The top-left block (control $=0$) is $\id$ and the bottom-right block (control $=1$) is
+$X$, exactly as the definition says.
+
+\subsection{What happens when the control is in superposition}
+This is where quantum differs from classical. By linearity, a control in superposition
+makes \emph{both} branches happen at once:
+\[
+  C\text{-}U\Big(\big(a\ket0+b\ket1\big)\ket t\Big)
+  =a\ket0\ket t+b\ket1\,U\ket t .
+\]
+\begin{idea}
+The control does not ``decide'' anything. It splits the world into a branch where $U$
+did not happen and a branch where it did, and keeps both. This is the main ingredient of
+syndrome extraction: we put the control (the ancilla) into $\ket+$, so both branches
+exist, then make them interfere with a second $H$.
+\end{idea}
+
+\begin{tryit}
+Apply CNOT to $\ket+\ket0$:
+\[
+  \CNOT\tfrac1{\sqrt2}(\ket0+\ket1)\ket0=\tfrac1{\sqrt2}(\ket{00}+\ket{11}).
+\]
+A product state became an entangled one. CNOT is the standard way to create
+entanglement.
+\end{tryit}
+
+\subsection{One control, several targets}
+In the paper's figures, one control dot is often connected to a box spanning several
+qubits, labelled for example $Z_1Z_2$. That means
+\[
+  C\text{-}(Z_1Z_2)\ket0_A\ket\phi=\ket0_A\ket\phi,\qquad
+  C\text{-}(Z_1Z_2)\ket1_A\ket\phi=\ket1_A\,Z_1Z_2\ket\phi .
+\]
+Since $Z_1Z_2=Z_1\cdot Z_2$, this is the same as two separate controlled-$Z$ gates from
+the same control, one onto each target:
+\begin{center}
+\begin{quantikz}
+\lstick{$1$} & \gate[2]{Z_1Z_2} & \qw \\
+\lstick{$2$} & & \qw \\
+\lstick{$A$} & \ctrl{-1} & \qw
+\end{quantikz}
+\quad$=$\quad
+\begin{quantikz}
+\lstick{$1$} & \gate{Z} & \qw & \qw \\
+\lstick{$2$} & \qw & \gate{Z} & \qw \\
+\lstick{$A$} & \ctrl{-2} & \ctrl{-1} & \qw
+\end{quantikz}
+\end{center}
+Check on control $\ket1$: applying $Z_1$ and then $Z_2$ is $Z_1Z_2$. On control $\ket0$:
+nothing happens either way.
+
+\subsection{Phase kickback: who is the control, really?}
+For controlled-$Z$, the roles of control and target can be swapped. On the four basis
+states, $CZ\ket{c,t}=(-1)^{c\cdot t}\ket{c,t}$: it only adds a minus sign when \emph{both}
+bits are 1, which is symmetric in $c$ and $t$. Combined with $HZH=X$
+(Fact~\ref{fact:pauli}), this gives the identity
+\begin{center}
+\begin{quantikz}
+\lstick{data} & \qw & \gate{Z} & \qw & \qw \\
+\lstick{ancilla} & \gate{H} & \ctrl{-1} & \gate{H} & \qw
+\end{quantikz}
+\quad$=$\quad
+\begin{quantikz}
+\lstick{data} & \ctrl{1} & \qw \\
+\lstick{ancilla} & \targ{} & \qw
+\end{quantikz}
+\end{center}
+So ``$H$, controlled-$Z$ from the ancilla, $H$'' is the same as ``a CNOT from the data
+qubit onto the ancilla''. Many textbooks draw syndrome extraction in this CNOT form. The
+paper uses the $H$-sandwich form because it works for \emph{any} stabilizer, including
+$X$-type ones.
+
+%=====================================================================
+\section{Measuring one qubit out of many}\label{sec:partial}
+
+Error correction measures only the helper (\emph{ancilla}) qubit and leaves the data
+qubits unmeasured. The rule generalises Fact~\ref{fact:born}.
+
+\begin{fact}[Partial measurement]\label{fact:partial}
+Write the joint state grouped by the value of the measured qubit $A$:
+\[
+  \ket\Psi=\ket{\Phi_0}\ket0_A+\ket{\Phi_1}\ket1_A,
+\]
+where $\ket{\Phi_0}$ and $\ket{\Phi_1}$ are (unnormalised) states of the other qubits.
+Then
+\begin{itemize}[nosep]
+  \item $P(A=0)=\|\Phi_0\|^2$, and afterwards the other qubits are in
+        $\ket{\Phi_0}/\|\Phi_0\|$;
+  \item $P(A=1)=\|\Phi_1\|^2$, and afterwards they are in $\ket{\Phi_1}/\|\Phi_1\|$.
+\end{itemize}
+\end{fact}
+The division by $\|\Phi\|$ (``renormalising'') restores length 1 after the other branch is
+discarded. The essential point: if one branch is exactly zero, the outcome is certain,
+and the surviving branch is untouched. That is how we learn about errors without
+disturbing the data.
+
+%=====================================================================
+\section{Eigenvalues and projectors}\label{sec:eigen}
+
+\begin{definition}
+$\ket v\neq0$ is an \emph{eigenvector} of $A$ with \emph{eigenvalue} $\lambda$ if
+$A\ket v=\lambda\ket v$: $A$ only rescales it. If $\lambda=+1$, we also say $A$
+\emph{stabilizes} $\ket v$.
+\end{definition}
+
+\begin{fact}\label{fact:pm1}
+If $P^2=\id$, every eigenvalue is $+1$ or $-1$.
+\end{fact}
+\emph{Proof.} If $P\ket v=\lambda\ket v$, then
+$\ket v=P^2\ket v=\lambda^2\ket v$, so $\lambda^2=1$. \hfill$\square$
+
+\begin{fact}[Projectors]\label{fact:proj}
+If $P^2=\id$ and $P^\dagger=P$, the matrices
+\[
+  \Pi_+=\tfrac12(\id+P),\qquad \Pi_-=\tfrac12(\id-P)
+\]
+satisfy
+\begin{itemize}[nosep]
+  \item $\Pi_++\Pi_-=\id$;
+  \item $\Pi_\pm^2=\Pi_\pm$ (applying one twice is the same as once);
+  \item $\Pi_+\Pi_-=0$.
+\end{itemize}
+$\Pi_+$ keeps exactly the $+1$ eigen-part of a vector and $\Pi_-$ keeps exactly the $-1$
+part.
+\end{fact}
+\emph{Proof.}
+$\Pi_+^2=\tfrac14(\id+2P+P^2)=\tfrac14(2\id+2P)=\Pi_+$, and
+$\Pi_+\Pi_-=\tfrac14(\id-P^2)=0$. If $P\ket v=\ket v$, then $\Pi_+\ket v=\ket v$ and
+$\Pi_-\ket v=0$. If $P\ket v=-\ket v$, the opposite. \hfill$\square$
+
+\begin{tryit}
+For $P=Z$: $\Pi_+=\tfrac12(\id+Z)=\begin{pmatrix}1&0\\0&0\end{pmatrix}=\ketbra00$ and
+$\Pi_-=\ketbra11$. So ``measuring $Z$'' is the same as asking ``is it 0 or 1?''.
+\end{tryit}
+
+%=====================================================================
+\section{Commuting and anticommuting}\label{sec:commute}
+
+\begin{definition}
+$A$ and $B$ \emph{commute} if $AB=BA$, and \emph{anticommute} if $AB=-BA$.
+\end{definition}
+
+\begin{fact}[Sliding lemma]\label{fact:slide}
+Suppose $P\ket\psi=\ket\psi$.
+\begin{itemize}[nosep]
+  \item If $E$ commutes with $P$, then $P(E\ket\psi)=EP\ket\psi=+E\ket\psi$.
+        The error leaves the state in the $+1$ eigenspace.
+  \item If $E$ anticommutes with $P$, then $P(E\ket\psi)=-EP\ket\psi=-E\ket\psi$.
+        The error moves the state to the $-1$ eigenspace.
+\end{itemize}
+\end{fact}
+This short calculation is the entire mechanism of error detection. A stabilizer
+measurement reports $+1$ or $-1$, and the sign tells us whether the error commutes or
+anticommutes with that stabilizer.
+
+\begin{fact}[Counting rule]\label{fact:count}
+Two Pauli strings (tensor products of $\id,X,Y,Z$) always either commute or anticommute.
+Count the qubits on which both act with \emph{different non-identity} Paulis.
+\begin{itemize}[nosep]
+  \item If this count is even, they commute.
+  \item If it is odd, they anticommute.
+\end{itemize}
+\end{fact}
+\emph{Proof.} Swap the order qubit by qubit. On a qubit where one of them is $\id$, or
+both are the same Pauli, the factors commute. On a qubit where they are different Paulis,
+swapping costs a factor of $-1$ (Fact~\ref{fact:pauli}). The overall sign is $(-1)^{\text{count}}$.
+\hfill$\square$
+
+\begin{tryit}
+$Z_1Z_2$ and $X_1$: they clash only on qubit 1 (Z vs X), count $=1$, so they anticommute.
+$Z_1Z_2$ and $X_1X_2$: they clash on qubits 1 and 2, count $=2$, so they commute. Verify
+directly:
+$Z_1Z_2X_1X_2=(Z_1X_1)(Z_2X_2)=(-X_1Z_1)(-X_2Z_2)=X_1X_2Z_1Z_2$.
+\end{tryit}
+
+%=====================================================================
+\section{Cheat sheet}
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!70!black,title={\bfseries Everything
+you need from this chapter}]
+\begin{enumerate}[nosep]
+  \item $\ket0=(1,0)^T$, $\ket1=(0,1)^T$. A state is a unit vector
+        $\alpha\ket0+\beta\ket1$. Measuring gives $|\alpha|^2$, $|\beta|^2$.
+  \item $X$ flips $0\leftrightarrow1$. $Z$ puts a minus sign on $\ket1$. $H$ maps
+        $\ket0\mapsto\ket+$ and $\ket1\mapsto\ket-$. All square to $\id$.
+  \item Formulas are read right to left and circuits left to right.
+  \item Controlled-$U$ does $U$ to the target \emph{only in the branch where the control
+        is $\ket1$}. A superposed control creates both branches.
+  \item Measuring one qubit: group the state by that qubit's value. The probability is
+        the squared length of each group.
+  \item $\tfrac12(\id\pm P)$ keep the $\pm1$ eigen-parts of $P$.
+  \item An error $E$ flips a stabilizer's sign if and only if it anticommutes with it.
+        For Pauli strings, count the clashing positions: odd means anticommute.
+\end{enumerate}
+\end{tcolorbox}

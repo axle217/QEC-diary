@@ -1,0 +1,619 @@
+\chapter{From classical bits to the two-qubit code (eqs.~1--24)}\label{ch:two}
+
+%=====================================================================
+\section{Classical repetition code (\S2 of the paper)}
+
+\begin{eqbox}[title={Equation (1)}]
+\begin{equation}
+  \mathcal B=\{0,1\}\xrightarrow{\text{three-bit encoding}}C_3=\{000,111\}\paper{1}
+\end{equation}
+\end{eqbox}
+
+\textbf{Symbols.} $\mathcal B$ is the set of raw messages (one bit). $C_3$ is the set of
+\emph{codewords}, the only strings we ever send. The arrow is the \emph{encoder}: send
+000 for 0 and 111 for 1.
+
+\textbf{Why it helps.} Suppose the channel flips each bit independently with small
+probability $p$, and the receiver takes a \emph{majority vote}.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Received (sent 000) & Majority vote & Correct?\\
+\midrule
+000 (no flips) & 0 & yes\\
+100, 010, 001 (one flip) & 0 & yes\\
+110, 101, 011 (two flips) & 1 & \textbf{no}\\
+111 (three flips) & 1 & \textbf{no}, and not even detectable\\
+\bottomrule
+\end{tabular}
+\end{center}
+The decoded bit is wrong only if at least two bits flip:
+\[
+  p_{\rm fail}=3p^2(1-p)+p^3\approx3p^2 .
+\]
+For $p=0.01$, this is about $0.0003$, more than 30 times better than sending the bit
+unprotected. The quantum codes later in the paper achieve the same kind of improvement.
+
+\begin{eqbox}[title={Equation (2)}]
+\begin{equation}
+  d=2t+1\paper{2}
+\end{equation}
+\end{eqbox}
+
+\textbf{Symbols.} The \emph{Hamming distance} between two strings is the number of
+positions where they differ, for example $\dist(000,011)=2$. The \emph{code distance} $d$
+is the smallest Hamming distance between two different codewords. $t$ is the number of
+bit flips the code can always correct.
+
+\begin{deriv}
+\begin{enumerate}
+  \item Draw a ``ball'' of radius $t$ around each codeword: all strings within $t$ flips
+        of it. If at most $t$ flips happen, the received string lies inside the ball of
+        the codeword that was sent.
+  \item The decoder picks the codeword whose ball contains the received string. This is
+        unambiguous only if \emph{no two balls overlap}.
+  \item Suppose two balls overlapped at some string $r$. Then
+        $\dist(c_1,c_2)\le\dist(c_1,r)+\dist(r,c_2)\le t+t=2t$. (This is the triangle
+        inequality: a detour cannot be shorter than the direct route.)
+  \item So the balls are disjoint exactly when every pair of codewords is more than $2t$
+        apart, that is, $d\ge2t+1$.
+  \item Solving for the largest $t$: $t=\lfloor(d-1)/2\rfloor$. When $d$ is odd this is
+        exactly $d=2t+1$.
+\end{enumerate}
+\end{deriv}
+
+\begin{tryit}
+For $C_3$: $\dist(000,111)=3$, so $d=3$ and $t=1$. This matches the table: one flip is
+corrected, two are not. A code with $d=2$ gives $t=0$. It can \emph{detect} one flip (a
+single flip never produces another codeword) but cannot tell which bit flipped.
+\end{tryit}
+
+\begin{idea}
+The distance is how far apart the codewords are. To correct $t$ mistakes, they must be
+far enough apart that $t$ steps from one codeword is still closer to it than to any
+other. This rule carries over unchanged to quantum codes, as the paper states in \S4.5.
+\end{idea}
+
+%=====================================================================
+\section{The qubit (\S2.1)}
+
+\begin{eqbox}[title={Equation (3)}]
+\begin{equation}
+  \ket\psi=\alpha\ket0+\beta\ket1,\qquad |\alpha|^2+|\beta|^2=1\paper{3}
+\end{equation}
+\end{eqbox}
+This is the definition of a qubit from \S\ref{sec:qubit}. The condition is the
+requirement that measurement probabilities ($|\alpha|^2$ for 0, $|\beta|^2$ for 1) add
+up to 1.
+
+%=====================================================================
+\section{The Bloch sphere and continuous errors (\S2.2)}
+
+\begin{eqbox}[title={Equation (4)}]
+\begin{equation}
+  \ket\psi=\cos\tfrac\theta2\ket0+e^{i\phi}\sin\tfrac\theta2\ket1\paper{4}
+\end{equation}
+\end{eqbox}
+
+\textbf{Claim.} \emph{Every} qubit state can be written this way, with two real angles
+$\theta\in[0,\pi]$ and $\phi\in[0,2\pi)$.
+
+\begin{deriv}
+\begin{enumerate}
+  \item Write each amplitude as size times phase (\S\ref{sec:complex}):
+        $\alpha=|\alpha|e^{ia}$, $\beta=|\beta|e^{ib}$.
+  \item Multiply the whole state by $e^{-ia}$. This is a global phase, so the physical
+        state is unchanged (\S\ref{sec:qubit}). Now
+        $\ket\psi=|\alpha|\ket0+|\beta|e^{i(b-a)}\ket1$. Call $\phi=b-a$.
+  \item $|\alpha|$ and $|\beta|$ are non-negative and $|\alpha|^2+|\beta|^2=1$. Any two
+        such numbers are the cosine and sine of some angle between $0$ and $\pi/2$. Call
+        that angle $\theta/2$, so $\theta\in[0,\pi]$:
+        $|\alpha|=\cos\frac\theta2$, $|\beta|=\sin\frac\theta2$.
+  \item Substituting gives eq.~(4).
+\end{enumerate}
+\end{deriv}
+
+\textbf{Geometry.} Read $(\theta,\phi)$ as latitude and longitude on a sphere: $\theta$ is
+the angle down from the north pole and $\phi$ the angle around the equator. The north pole
+($\theta=0$) is $\ket0$ and the south pole ($\theta=\pi$) is $\ket1$. The equator holds
+equal superpositions such as $\ket+$ ($\phi=0$) and $\ket-$ ($\phi=\pi$). The
+\emph{half}-angles are there so that opposite points on the sphere are orthogonal states.
+
+\begin{eqbox}[title={Equation (5)}]
+\begin{equation}
+  U(\delta\theta,\delta\phi)\ket\psi
+  =\cos\tfrac{\theta+\delta\theta}2\ket0+e^{i(\phi+\delta\phi)}\sin\tfrac{\theta+\delta\theta}2\ket1
+  \paper{5}
+\end{equation}
+\end{eqbox}
+
+\textbf{Meaning.} A \emph{coherent error} is an unwanted small rotation of the sphere.
+Because of an imperfect control pulse, say, the point $(\theta,\phi)$ slides to
+$(\theta+\delta\theta,\phi+\delta\phi)$. This equation \emph{defines} $U$ by its effect:
+substitute the new angles into eq.~(4).
+
+\textbf{The worry.} $\delta\theta$ and $\delta\phi$ can be any real numbers, so there are
+infinitely many possible errors. A classical bit has only one error (a flip). How could a
+finite procedure correct infinitely many errors? Equations (6)--(8) answer this.
+
+\begin{eqbox}[title={Equation (6)}]
+\begin{equation}
+  \id=\begin{pmatrix}1&0\\0&1\end{pmatrix},\
+  X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\
+  Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\
+  Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}\paper{6}
+\end{equation}
+\end{eqbox}
+
+\textbf{Claim.} These four matrices are a \emph{basis} for all $2\times2$ complex
+matrices. Every such matrix is a combination $c_I\id+c_XX+c_YY+c_ZZ$.
+
+\begin{deriv}
+Write a general matrix $M=\begin{pmatrix}m_{11}&m_{12}\\m_{21}&m_{22}\end{pmatrix}$ and
+try to solve $M=c_I\id+c_XX+c_YY+c_ZZ$:
+\[
+  c_I\id+c_XX+c_YY+c_ZZ=
+  \begin{pmatrix}c_I+c_Z & c_X-ic_Y\\ c_X+ic_Y & c_I-c_Z\end{pmatrix}.
+\]
+Match the four entries:
+\[
+  c_I=\tfrac{m_{11}+m_{22}}2,\quad c_Z=\tfrac{m_{11}-m_{22}}2,\quad
+  c_X=\tfrac{m_{12}+m_{21}}2,\quad c_Y=\tfrac{i(m_{12}-m_{21})}2 .
+\]
+There is always exactly one solution, so the four Paulis form a basis.
+\end{deriv}
+
+\begin{eqbox}[title={Equation (7)}]
+\begin{equation}
+  U(\delta\theta,\delta\phi)\ket\psi=\alpha_I\id\ket\psi+\alpha_XX\ket\psi
+  +\alpha_ZZ\ket\psi+\alpha_YY\ket\psi\paper{7}
+\end{equation}
+\end{eqbox}
+Apply the previous result to the error matrix $U$. The coefficients
+$\alpha_I,\alpha_X,\alpha_Y,\alpha_Z$ play the role of $c_I,c_X,c_Y,c_Z$. Then act on $\ket\psi$.
+
+\begin{tryit}
+A common physical error is a small unwanted rotation about the $x$-axis by angle $2\varepsilon$:
+\[
+  U=\begin{pmatrix}\cos\varepsilon & -i\sin\varepsilon\\ -i\sin\varepsilon&\cos\varepsilon\end{pmatrix}.
+\]
+Using the formulas above: $\alpha_I=\cos\varepsilon$, $\alpha_X=-i\sin\varepsilon$ and
+$\alpha_Y=\alpha_Z=0$. So $U=\cos\varepsilon\,\id-i\sin\varepsilon\,X$: ``probably
+nothing, plus a small amplitude of a full bit flip''. For $\varepsilon=0.1$, the flip has
+amplitude size $\sin0.1\approx0.0998$, which is probability $\approx1\%$.
+\end{tryit}
+
+\begin{eqbox}[title={Equation (8)}]
+\begin{equation}
+  U(\delta\theta,\delta\phi)\ket\psi=\alpha_I\id\ket\psi+\alpha_XX\ket\psi
+  +\alpha_ZZ\ket\psi+\alpha_{XZ}XZ\ket\psi\paper{8}
+\end{equation}
+\end{eqbox}
+
+\begin{deriv}
+\begin{enumerate}
+  \item Compute $XZ=\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+        =\begin{pmatrix}0&-1\\1&0\end{pmatrix}$.
+  \item Multiply by $i$: $iXZ=\begin{pmatrix}0&-i\\i&0\end{pmatrix}=Y$.
+  \item So $\alpha_YY=\alpha_Y\,iXZ=(i\alpha_Y)XZ$. Rename $\alpha_{XZ}=i\alpha_Y$.
+\end{enumerate}
+\end{deriv}
+
+\begin{idea}
+\textbf{Digitisation of errors.} Any error, however small or strange, is a superposition
+of four discrete possibilities: nothing, a bit flip $X$, a phase flip $Z$, or both
+($XZ$). Error correction will \emph{measure} which possibility occurred, and the
+measurement collapses the superposition onto one of them (\S\ref{sec:partial}). After
+that it is a discrete error with a known fix. So a code only needs to handle $X$ and $Z$
+errors, and everything else comes for free. This is why the rest of the paper only ever
+discusses $X$ and $Z$.
+\end{idea}
+
+%=====================================================================
+\section{The two error types (\S2.3)}
+
+\begin{eqbox}[title={Equations (9) and (10)}]
+\begin{align}
+  X\ket\psi&=\alpha X\ket0+\beta X\ket1=\alpha\ket1+\beta\ket0\paper{9}\\
+  Z\ket\psi&=\alpha Z\ket0+\beta Z\ket1=\alpha\ket0-\beta\ket1\paper{10}
+\end{align}
+\end{eqbox}
+
+\begin{deriv}
+Use linearity (\S\ref{sec:vectors}): apply the matrix to each piece separately. Then use
+the table in \S\ref{sec:gates}: $X\ket0=\ket1$, $X\ket1=\ket0$, $Z\ket0=\ket0$ and
+$Z\ket1=-\ket1$.
+\end{deriv}
+
+\begin{idea}
+$X$ swaps the amplitudes: the classical bit flip. $Z$ leaves the 0/1 probabilities
+unchanged ($|{-\beta}|^2=|\beta|^2$) but flips the \emph{relative sign}. That is
+invisible to a 0/1 measurement, yet it turns $\ket+$ into $\ket-$, which is a
+completely different state. A phase flip has no classical counterpart, so quantum codes
+need extra structure to catch it.
+\end{idea}
+
+%=====================================================================
+\section{No cloning (\S2.4)}
+
+\begin{eqbox}[title={Equation (11)}]
+\begin{equation}
+  U_{\rm clone}\big(\ket\psi\otimes\ket0\big)\ra\ket\psi\otimes\ket\psi\paper{11}
+\end{equation}
+\end{eqbox}
+\textbf{Claim.} No gate $U_{\rm clone}$ can do this for every $\ket\psi$. So the classical
+trick ``just make three copies'' is forbidden.
+
+\begin{deriv}
+\begin{enumerate}
+  \item Suppose $U$ clones two different states:
+        $U\ket\psi\ket0=\ket\psi\ket\psi$ and $U\ket\phi\ket0=\ket\phi\ket\phi$.
+  \item Gates preserve inner products (\S\ref{sec:gates}). The inner product of the two
+        inputs is $\braket\phi\psi\cdot\braket00=\braket\phi\psi$.
+  \item The inner product of the two outputs is
+        $\braket\phi\psi\cdot\braket\phi\psi=\braket\phi\psi^2$, because inner products of
+        tensor products multiply.
+  \item Setting them equal: $x=x^2$ with $x=\braket\phi\psi$, so $x=0$ or $x=1$.
+  \item So the two states must be either identical ($x=1$) or orthogonal ($x=0$). A
+        machine that clones $\ket0$ and $\ket1$ cannot also clone $\ket+$, because
+        $\braket0+=\tfrac1{\sqrt2}$ is neither 0 nor 1.
+\end{enumerate}
+\end{deriv}
+
+The other two obstacles the paper lists are \emph{measurement destroys superpositions}
+(Fact~\ref{fact:born}) and \emph{phase flips exist}. The two-qubit code shows how the
+first two are handled.
+
+%=====================================================================
+\section{The two-qubit code: encoding (\S3)}
+
+\begin{eqbox}[title={Equation (12)}]
+\begin{equation}
+  \ket\psi=\alpha\ket0+\beta\ket1\xrightarrow{\text{two-qubit encoder}}
+  \ket\psi_L=\alpha\ket{00}+\beta\ket{11}=\alpha\ket0_L+\beta\ket1_L\paper{12}
+\end{equation}
+\end{eqbox}
+
+\textbf{Symbols.} The subscript $L$ means \emph{logical}: an encoded version.
+$\ket0_L=\ket{00}$ and $\ket1_L=\ket{11}$ are the two \emph{logical basis states}, or
+codewords.
+
+\textbf{The circuit} (left half of the paper's Fig.~2): add a fresh qubit in $\ket0$, then
+apply a CNOT with the data qubit as control.
+\begin{center}
+\begin{quantikz}
+\lstick{$\ket\psi_1$} & \ctrl{1} & \qw \rstick[wires=2]{$\ket\psi_L$}\\
+\lstick{$\ket0_2$} & \targ{} & \qw
+\end{quantikz}
+\end{center}
+
+\begin{deriv}
+\begin{enumerate}
+  \item Input: $(\alpha\ket0+\beta\ket1)\otimes\ket0=\alpha\ket{00}+\beta\ket{10}$
+        (\S\ref{sec:tensor}).
+  \item CNOT on each piece, by linearity. Control 0 does nothing:
+        $\ket{00}\mapsto\ket{00}$. Control 1 flips the target: $\ket{10}\mapsto\ket{11}$.
+  \item Result: $\alpha\ket{00}+\beta\ket{11}$.
+\end{enumerate}
+\end{deriv}
+
+\begin{eqbox}[title={Equation (13)}]
+\begin{equation}
+  \ket\psi_L=\alpha\ket{00}+\beta\ket{11}\neq\ket\psi\otimes\ket\psi\paper{13}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+Expand the copy: $\ket\psi\otimes\ket\psi=\alpha^2\ket{00}+\alpha\beta\ket{01}+\alpha\beta\ket{10}+\beta^2\ket{11}$.
+For this to equal $\alpha\ket{00}+\beta\ket{11}$, we need $\alpha\beta=0$, $\alpha^2=\alpha$
+and $\beta^2=\beta$. That only happens for $\ket0$ or $\ket1$. For any genuine
+superposition the encoded state is \emph{not} two copies. It is an entangled state
+(\S\ref{sec:tensor}).
+\end{deriv}
+
+\begin{idea}
+The CNOT does not copy the \emph{state}. It copies the \emph{basis label} in each branch:
+``if 0 then 00, if 1 then 11''. The amplitudes $\alpha$ and $\beta$ appear only once. So
+there is redundancy without cloning, and no-cloning is not violated.
+\end{idea}
+
+%=====================================================================
+\section{Codespace and error space}
+
+\begin{eqbox}[title={Equations (14)--(17)}]
+\begin{align}
+  \ket\psi&\in\cH_4=\Span\{\ket{00},\ket{01},\ket{10},\ket{11}\}\paper{14}\\
+  \ket\psi_L&\in\cC=\Span\{\ket{00},\ket{11}\}\subset\cH_4\paper{15}\\
+  X_1\ket\psi_L&=\alpha\ket{10}+\beta\ket{01}\paper{16}\\
+  X_1\ket\psi_L&\in\cF\subset\cH_4\paper{17}
+\end{align}
+\end{eqbox}
+
+\textbf{Symbols.} $\cH_4$ is the full 4-dimensional space of two qubits. $\cC$ (the
+\emph{codespace}) is the 2-dimensional subspace where valid encoded states live. $\cF$
+(the \emph{error space}) is where a bit-flipped state ends up:
+$\cF=\Span\{\ket{01},\ket{10}\}$.
+
+\begin{deriv}
+\begin{enumerate}
+  \item (14): two qubits have four basis strings, so the space is 4-dimensional.
+  \item (15): eq.~(12) only ever produces combinations of $\ket{00}$ and $\ket{11}$.
+  \item (16): $X_1$ flips the first label in each piece: $\ket{00}\mapsto\ket{10}$ and
+        $\ket{11}\mapsto\ket{01}$.
+  \item (17): the result is a combination of $\ket{10}$ and $\ket{01}$. Similarly
+        $X_2\ket\psi_L=\alpha\ket{01}+\beta\ket{10}\in\cF$.
+\end{enumerate}
+\end{deriv}
+
+\textbf{The key observation.} $\cC$ and $\cF$ are orthogonal: they share no basis
+strings. In $\cC$ the two bits are \emph{equal}, and in $\cF$ they \emph{differ}. So we
+can ask ``are the two bits equal?'' without ever asking ``is the first bit 0 or 1?''.
+The first question reveals the error. The second would collapse $\alpha$ and $\beta$ and
+destroy the data. Equation (18) turns this question into an operator.
+
+\begin{eqbox}[title={Equation (18)}]
+\begin{equation}
+  Z_1Z_2\ket\psi_L=Z_1Z_2(\alpha\ket{00}+\beta\ket{11})=(+1)\ket\psi_L\paper{18}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+\begin{enumerate}
+  \item $Z$ gives $+1$ on label 0 and $-1$ on label 1. So on a two-bit string,
+        \[Z_1Z_2\ket{b_1b_2}=(-1)^{b_1}(-1)^{b_2}\ket{b_1b_2}=(-1)^{b_1+b_2}\ket{b_1b_2}.\]
+  \item The sign is $+1$ when the bits are equal (00 or 11) and $-1$ when they differ
+        (01 or 10). $Z_1Z_2$ is a \emph{parity check}.
+  \item On the codeword: $\alpha(+1)\ket{00}+\beta(+1)\ket{11}=\ket\psi_L$.
+  \item On an error state: $Z_1Z_2X_1\ket\psi_L=\alpha(-1)\ket{10}+\beta(-1)\ket{01}=-X_1\ket\psi_L$.
+\end{enumerate}
+\end{deriv}
+In the language of \S\ref{sec:eigen}: $\cC$ is the $+1$ eigenspace of $Z_1Z_2$ and $\cF$
+is the $-1$ eigenspace. $Z_1Z_2$ is called a \textbf{stabilizer} because it leaves every
+valid codeword unchanged. Notice that in both cases the eigenvalue does not depend on
+$\alpha$ or $\beta$. Measuring it tells us nothing about the data.
+
+%=====================================================================
+\section{Syndrome extraction: equation (19) in full}\label{sec:eq19}
+
+This is the most important equation in the paper. The circuit is the right half of
+Fig.~2:
+\begin{center}
+\begin{quantikz}
+\lstick[wires=2]{$E\ket\psi_L$} & \qw & \gate[2]{Z_1Z_2} & \qw & \qw \\
+ & \qw & & \qw & \qw \\
+\lstick{$\ket0_A$} & \gate{H} & \ctrl{-1} & \gate{H} & \meter{}
+\end{quantikz}
+\end{center}
+
+\textbf{What each piece is.}
+\begin{itemize}
+  \item The top two wires are the code qubits after a possible error $E$.
+  \item The bottom wire is an \textbf{ancilla}: a fresh helper qubit, started in $\ket0$.
+        Only the ancilla is measured, never the data.
+  \item $H$ is the Hadamard gate (\S\ref{sec:gates}): $H\ket0=\ket+$ and $H\ket1=\ket-$.
+  \item The middle gate is a \textbf{controlled-$(Z_1Z_2)$}, with the ancilla as
+        control (dot) and the two code qubits as targets (box). By the definition in
+        \S\ref{sec:controlled}: \emph{if the ancilla is $\ket1$, apply $Z_1Z_2$ to the
+        code qubits; if it is $\ket0$, do nothing}. As shown there, this is the same as
+        two controlled-$Z$ gates from the ancilla, one onto each code qubit.
+\end{itemize}
+
+\begin{warn}
+\textbf{Why the ``only on $\ket1$'' rule matters here.} The whole trick depends on the
+controlled gate acting in one branch of the ancilla and not the other. After the first
+$H$, the ancilla is $\tfrac1{\sqrt2}(\ket0+\ket1)$. In its $\ket0$ branch the code qubits
+are left alone, and in its $\ket1$ branch they receive $Z_1Z_2$. If the gate acted
+regardless of the control, both branches would be identical and the second $H$ would just
+undo the first. The ancilla would always read 0 and we would learn nothing. The paper
+does not spell this out.
+\end{warn}
+
+\begin{eqbox}[title={Equation (19)}]
+\begin{equation}
+  E\ket\psi_L\ket0_A\xrightarrow{\text{syndrome extraction}}
+  \tfrac12(\id_1\id_2+Z_1Z_2)E\ket\psi_L\ket0_A
+  +\tfrac12(\id_1\id_2-Z_1Z_2)E\ket\psi_L\ket1_A\paper{19}
+\end{equation}
+where $E\in\{\id,X_1,X_2,X_1X_2\}$.
+\end{eqbox}
+
+\begin{deriv}
+Abbreviate the (possibly damaged) code state as $\ket\phi=E\ket\psi_L$ and $P=Z_1Z_2$.
+Follow the state through the circuit one gate at a time.
+
+\textbf{Step 0, the start.} $\ket\phi\ket0_A$.
+
+\textbf{Step 1, $H$ on the ancilla.} Only the ancilla changes: $\ket0\mapsto\tfrac1{\sqrt2}(\ket0+\ket1)$.
+\[
+  \tfrac1{\sqrt2}\ket\phi\ket0_A+\tfrac1{\sqrt2}\ket\phi\ket1_A .
+\]
+There are now two branches, one for each ancilla value.
+
+\textbf{Step 2, controlled-$P$.} Apply the definition branch by branch, by linearity.
+\begin{itemize}[nosep]
+  \item Branch $\ket0_A$: the control is 0, so nothing happens. It stays
+        $\tfrac1{\sqrt2}\ket\phi\ket0_A$.
+  \item Branch $\ket1_A$: the control is 1, so $P$ is applied to the code. It becomes
+        $\tfrac1{\sqrt2}P\ket\phi\ket1_A$.
+\end{itemize}
+\[
+  \tfrac1{\sqrt2}\ket\phi\ket0_A+\tfrac1{\sqrt2}P\ket\phi\ket1_A .
+\]
+
+\textbf{Step 3, $H$ on the ancilla again.} Use $\ket0\mapsto\tfrac1{\sqrt2}(\ket0+\ket1)$
+and $\ket1\mapsto\tfrac1{\sqrt2}(\ket0-\ket1)$ in each term:
+\[
+  \tfrac12\ket\phi(\ket0_A+\ket1_A)+\tfrac12P\ket\phi(\ket0_A-\ket1_A).
+\]
+
+\textbf{Step 4, regroup by ancilla value.} Collect everything multiplying $\ket0_A$ and
+everything multiplying $\ket1_A$:
+\[
+  \tfrac12\big(\ket\phi+P\ket\phi\big)\ket0_A+\tfrac12\big(\ket\phi-P\ket\phi\big)\ket1_A
+  =\tfrac12(\id+P)\ket\phi\ket0_A+\tfrac12(\id-P)\ket\phi\ket1_A .
+\]
+Substituting $\ket\phi=E\ket\psi_L$ and $P=Z_1Z_2$ gives eq.~(19). \hfill$\square$
+\end{deriv}
+
+\textbf{Interpreting the result.} By Fact~\ref{fact:proj}, $\tfrac12(\id+P)$ keeps only
+the $+1$ part of the code state and $\tfrac12(\id-P)$ keeps only the $-1$ part. So the
+ancilla ends up \emph{labelling} which eigenspace the code is in: $\ket0_A$ is attached to
+the $+1$ part and $\ket1_A$ to the $-1$ part. Measuring the ancilla (Fact~\ref{fact:partial})
+then reports the eigenvalue of $P$.
+
+\textbf{Each error in turn.} We know $Z_1Z_2\ket\psi_L=\ket\psi_L$. Use the sliding lemma
+(Fact~\ref{fact:slide}) and the counting rule (Fact~\ref{fact:count}).
+\begin{itemize}
+  \item $E=\id$: $P\ket\phi=\ket\phi$. The $\ket1_A$ branch is
+        $\tfrac12(\ket\phi-\ket\phi)=0$, so the ancilla reads \textbf{0} with certainty.
+  \item $E=X_1$: $X_1$ and $Z_1Z_2$ clash on one qubit, so they anticommute and
+        $P\ket\phi=-\ket\phi$. The $\ket0_A$ branch is $\tfrac12(\ket\phi-\ket\phi)=0$, so
+        the ancilla reads \textbf{1} with certainty.
+  \item $E=X_2$: same as $X_1$. Reads \textbf{1}.
+  \item $E=X_1X_2$: two clashes, so they commute and $P\ket\phi=+\ket\phi$. Reads
+        \textbf{0}. The error is invisible (see eq.~(24)).
+\end{itemize}
+This is the paper's Table~1.
+
+\begin{tryit}
+Run the circuit with real numbers. Take $\ket\psi_L=\alpha\ket{00}+\beta\ket{11}$ and
+$E=X_1$, so $\ket\phi=\alpha\ket{10}+\beta\ket{01}$.
+\begin{itemize}[nosep]
+  \item After step 1: $\tfrac1{\sqrt2}(\alpha\ket{10}+\beta\ket{01})(\ket0+\ket1)_A$.
+  \item After step 2: in the $\ket1_A$ branch, $Z_1Z_2$ multiplies $\ket{10}$ by
+        $(-1)(+1)=-1$ and $\ket{01}$ by $(+1)(-1)=-1$. The state is
+        $\tfrac1{\sqrt2}\big[(\alpha\ket{10}+\beta\ket{01})\ket0_A-(\alpha\ket{10}+\beta\ket{01})\ket1_A\big]$,
+        which is $(\alpha\ket{10}+\beta\ket{01})\otimes\ket-_A$.
+  \item After step 3: $H\ket-=\ket1$, so the state is $(\alpha\ket{10}+\beta\ket{01})\ket1_A$.
+\end{itemize}
+The ancilla is exactly $\ket1$, and the code qubits still hold $\alpha$ and $\beta$
+untouched. We learned ``an error happened'' and nothing about the data.
+\end{tryit}
+
+\begin{idea}
+The ancilla is sent down two paths at once: in one the code is multiplied by
+$Z_1Z_2$, in the other it is not. If the code is healthy, $Z_1Z_2$ does nothing, the two
+paths are identical, and they recombine into $\ket0$. If the code has a single flip,
+$Z_1Z_2$ multiplies it by $-1$, the two paths have opposite signs, and they recombine
+into $\ket1$. Only that sign ``kicks back'' onto the ancilla, never $\alpha$ or $\beta$.
+\end{idea}
+
+\textbf{Equivalent textbook form.} By the phase-kickback identity in
+\S\ref{sec:controlled}, the same measurement can be built with two CNOTs, from each code
+qubit onto the ancilla. The ancilla then simply computes the XOR $b_1\oplus b_2$ of the
+two code bits:
+\begin{center}
+\begin{quantikz}
+\lstick{1} & \ctrl{2} & \qw & \qw \\
+\lstick{2} & \qw & \ctrl{1} & \qw \\
+\lstick{$\ket0_A$} & \targ{} & \targ{} & \meter{}
+\end{quantikz}
+\end{center}
+Both forms give the same eq.~(19).
+
+%=====================================================================
+\section{How well does it work? Equations (20)--(24)}
+
+Now let the error be a realistic superposition rather than a definite flip.
+
+\begin{eqbox}[title={Equation (20)}]
+\begin{equation}
+  \cE=\alpha_I\id+\alpha_XX\paper{20}
+\end{equation}
+with $|\alpha_I|^2+|\alpha_X|^2=1$ and $p_x=|\alpha_X|^2$.
+\end{eqbox}
+This is eq.~(7) with only bit flips allowed. Read it as ``with amplitude $\alpha_I$
+nothing happens, with amplitude $\alpha_X$ a flip happens''. The probability of the flip
+is $p_x=|\alpha_X|^2$, and of no flip $|\alpha_I|^2=1-p_x$.
+
+\begin{eqbox}[title={Equation (21)}]
+\begin{equation}
+  E=\cE_1\otimes\cE_2=\alpha_I^2\id_1\id_2+\alpha_I\alpha_X(X_1+X_2)+\alpha_X^2X_1X_2
+  \paper{21}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+Each of the two qubits suffers its own $\cE$ independently. Multiply out like
+$(a+b)(a+c)$, remembering that $\id_1\id_2=\id$ and that $X_1$, $X_2$ act on different
+qubits:
+\[
+  (\alpha_I\id_1+\alpha_XX_1)(\alpha_I\id_2+\alpha_XX_2)
+  =\alpha_I^2\id_1\id_2+\alpha_I\alpha_XX_1+\alpha_I\alpha_XX_2+\alpha_X^2X_1X_2 .
+\]
+\end{deriv}
+The four terms are no error, a flip on qubit 1, a flip on qubit 2, and flips on both.
+
+\begin{eqbox}[title={Equation (22)}]
+\begin{equation}
+  E\ket\psi_L\ket0_A\xrightarrow{\text{syndrome extraction}}
+  (\alpha_I^2\id_1\id_2+\alpha_X^2X_1X_2)\ket\psi_L\ket0_A
+  +\alpha_I\alpha_X(X_1+X_2)\ket\psi_L\ket1_A\paper{22}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+The circuit is linear, so feed it each term of eq.~(21) separately and add up. From the
+case list in \S\ref{sec:eq19}: the terms with $\id$ and $X_1X_2$ come out entirely in the
+$\ket0_A$ branch, and the terms with $X_1$ and $X_2$ entirely in the $\ket1_A$ branch.
+\end{deriv}
+
+\textbf{Measuring the ancilla now digitises the error.} If the result is 1, the state
+collapses onto ``a single flip happened''. If it is 0, the state collapses onto ``either
+nothing or a double flip''. The continuous error has become discrete, as promised after
+eq.~(8).
+
+\begin{eqbox}[title={Equation (23)}]
+\begin{equation}
+  \frac{\alpha_I^2\id_1\id_2+\alpha_X^2X_1X_2}{\sqrt{|\alpha_I^2|^2+|\alpha_X^2|^2}}
+  \ket\psi_L\ket0_A\paper{23}
+\end{equation}
+\end{eqbox}
+This is the post-measurement state for outcome 0, using Fact~\ref{fact:partial}: keep the
+$\ket0_A$ group and divide by its length. (See the warning below about that length.)
+
+\begin{eqbox}[title={Equation (24)}]
+\begin{equation}
+  p_L=\left|\frac{\alpha_X^2}{\sqrt{|\alpha_I^2|^2+|\alpha_X^2|^2}}\right|^2
+  =\frac{p_x^2}{(1-p_x)^2+p_x^2}\approx p_x^2\paper{24}
+\end{equation}
+\end{eqbox}
+
+\textbf{Symbols.} $p_L$ is the \emph{logical error rate}: the chance that the code passed
+the check (syndrome 0) and yet the data is wrong.
+
+\begin{deriv}
+\begin{enumerate}
+  \item In eq.~(23), the $X_1X_2$ term is the bad one. $X_1X_2$ maps
+        $\ket{00}\leftrightarrow\ket{11}$, so it turns $\alpha\ket0_L+\beta\ket1_L$ into
+        $\alpha\ket1_L+\beta\ket0_L$. It is a \emph{logical bit flip} that the check
+        cannot see.
+  \item Its probability is the squared size of its coefficient:
+        $p_L=|\alpha_X^2|^2/(|\alpha_I^2|^2+|\alpha_X^2|^2)$.
+  \item Substitute: $|\alpha_X^2|^2=(|\alpha_X|^2)^2=p_x^2$ and
+        $|\alpha_I^2|^2=(1-p_x)^2$.
+  \item For small $p_x$, the denominator $(1-p_x)^2+p_x^2=1-2p_x+2p_x^2\approx1$, so
+        $p_L\approx p_x^2$.
+\end{enumerate}
+\end{deriv}
+
+\begin{tryit}
+With $p_x=0.1$ (10\% flip chance per qubit): $p_L=\frac{0.01}{0.81+0.01}\approx0.012$.
+The undetected error rate fell from 10\% to about 1.2\%. With $p_x=0.01$:
+$p_L\approx0.0001$, a hundredfold improvement. Squaring a small number makes it much
+smaller. That is the whole point of a code.
+\end{tryit}
+
+\begin{warn}
+\textbf{A gap in the paper's normalisation.} The length of
+$(a\id+bX_1X_2)\ket\psi_L$ is not always $\sqrt{|a|^2+|b|^2}$. Expanding gives
+\[
+  |a|^2+|b|^2+2\Re\!\big(a^*b\,\bra\psi X_1X_2\ket\psi_L\big),
+\]
+and the last (``interference'') term is not zero in general. For example, it is not zero
+when $\alpha=\beta=\tfrac1{\sqrt2}$. The paper's formula is exact when the error is
+\emph{random}: each qubit is flipped with probability $p_x$ by a classical coin toss, so
+the two possibilities cannot interfere. That is the usual model, and $p_L\approx p_x^2$
+holds either way at leading order.
+\end{warn}
+
+\textbf{Detection is not correction.} The two-qubit code can tell \emph{that} a single
+flip happened (syndrome 1) but not \emph{which} qubit flipped, since $X_1$ and $X_2$ give
+the same syndrome. Its distance is 2, so $t=0$ by eq.~(2). The next chapter adds a third
+qubit to fix this.

@@ -1,0 +1,110 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage{quantikz}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------- notation ----------------
+\providecommand{\ket}{}\renewcommand{\ket}[1]{\lvert #1\rangle}
+\providecommand{\bra}{}\renewcommand{\bra}[1]{\langle #1\rvert}
+\providecommand{\braket}{}\renewcommand{\braket}[2]{\langle #1\vert #2\rangle}
+\providecommand{\ketbra}{}\renewcommand{\ketbra}[2]{\lvert #1\rangle\langle #2\rvert}
+\newcommand{\id}{\mathbb{I}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Span}{\operatorname{span}}
+\renewcommand{\Re}{\operatorname{Re}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\CNOT}{\mathrm{CNOT}}
+\newcommand{\paper}[1]{\tag{#1}}
+
+
+% ---------------- surface-code lattice: arg = 2*lambda-1 ----------------
+\newcommand{\surfacelattice}[1]{%
+\begin{tikzpicture}[scale=1.05]
+\pgfmathtruncatemacro{\N}{#1}
+\pgfmathtruncatemacro{\M}{#1-1}
+\foreach \r in {0,...,\M}{\foreach \c in {0,...,\M}{
+  \pgfmathtruncatemacro{\p}{\r*\N+\c}
+  \pgfmathtruncatemacro{\isd}{mod(\p,2)==0}
+  \pgfmathtruncatemacro{\xt}{mod(\r,2)==0}
+  \ifnum\isd=0
+    \ifnum\xt=1 \def\col{red!70!black}\else\def\col{blue!70!black}\fi
+    \ifnum\r>0 \draw[\col,very thick] (\c,-\r) -- (\c,-\r+1);\fi
+    \ifnum\r<\M \draw[\col,very thick] (\c,-\r) -- (\c,-\r-1);\fi
+    \ifnum\c>0 \draw[\col,very thick] (\c,-\r) -- (\c-1,-\r);\fi
+    \ifnum\c<\M \draw[\col,very thick] (\c,-\r) -- (\c+1,-\r);\fi
+  \fi
+}}
+\foreach \r in {0,...,\M}{\foreach \c in {0,...,\M}{
+  \pgfmathtruncatemacro{\p}{\r*\N+\c}
+  \pgfmathtruncatemacro{\isd}{mod(\p,2)==0}
+  \pgfmathtruncatemacro{\di}{\p/2+1}
+  \pgfmathtruncatemacro{\ai}{(\p+1)/2}
+  \ifnum\isd=1
+    \node[circle,draw,fill=white,minimum size=7mm,inner sep=0pt,font=\small] at (\c,-\r) {$D_{\di}$};
+  \else
+    \node[rectangle,draw,fill=gray!15,minimum size=6mm,inner sep=0pt,font=\small] at (\c,-\r) {$A_{\ai}$};
+  \fi
+}}
+\end{tikzpicture}}
+
+% ---------------- boxes ----------------
+\newtcolorbox{idea}[1][]{colback=blue!4,colframe=blue!50!black,
+  fonttitle=\bfseries,title={Plain-language idea},breakable,#1}
+\newtcolorbox{tryit}[1][]{colback=green!4,colframe=green!40!black,
+  fonttitle=\bfseries,title={Check it yourself},breakable,#1}
+\newtcolorbox{warn}[1][]{colback=red!4,colframe=red!50!black,
+  fonttitle=\bfseries,title={Watch out},breakable,#1}
+\newtcolorbox{eqbox}[1][]{colback=gray!6,colframe=gray!60!black,
+  fonttitle=\bfseries,breakable,#1}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{fact}[definition]{Fact}
+
+\newenvironment{deriv}{\par\noindent\textbf{Derivation, step by step.}\par}{\par\medskip}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+\title{\Huge Quantum Error Correction,\\ Equation by Equation\\[1em]
+\Large Every equation of J.~Roffe, \emph{Quantum Error Correction: An Introductory Guide}\\
+(arXiv:1907.11157v1), derived from scratch}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\input{part0_howto}
+\input{part1_toolkit}
+\input{part2_twoqubit}
+\input{part3_stabilizers}
+\input{part4_422_decoding}
+\input{part5_shor_surface}
+\input{part6_appendix_errata}
+
+\end{document}

@@ -1,0 +1,246 @@
+\chapter{The paper's appendices, and corrections}\label{ch:app}
+
+%=====================================================================
+\section{Appendix A: notation for states}
+\begin{eqbox}[title={Equation (A1)}]
+\begin{equation}
+  \ket\psi=\alpha\ket0+\beta\ket1\paper{A1}
+\end{equation}
+\end{eqbox}
+This is the same as eq.~(3). The appendix also fixes the convention used throughout:
+qubits are labelled $1,\dots,n$ from left to right, so
+$\ket{010}=\ket0_1\otimes\ket1_2\otimes\ket0_3$ (\S\ref{sec:tensor}).
+
+%=====================================================================
+\section{Appendix B: the Pauli group}
+\begin{eqbox}[title={Equation (B1)}]
+\begin{equation}
+  \cG_1=\{\pm\id,\pm i\id,\pm X,\pm iX,\pm Y,\pm iY,\pm Z,\pm iZ\}\paper{B1}
+\end{equation}
+\end{eqbox}
+
+\textbf{What a group is.} A \emph{group} is a set with a multiplication such that
+\begin{enumerate}[nosep]
+  \item multiplying two members gives a member (\emph{closure});
+  \item there is an identity element;
+  \item every member has an inverse.
+\end{enumerate}
+(Matrix multiplication is automatically associative.)
+
+\textbf{Why the phases $\pm1,\pm i$ are included.} The four bare Paulis are not closed
+under multiplication. From Fact~\ref{fact:pauli}:
+\[
+  XY=iZ,\qquad YX=-iZ,\qquad XZ=-iY,\qquad ZY=-iX .
+\]
+\begin{tryit}
+$XY=\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}0&-i\\i&0\end{pmatrix}
+=\begin{pmatrix}i&0\\0&-i\end{pmatrix}=iZ$.
+\end{tryit}
+Products of Paulis are Paulis times a factor in $\{\pm1,\pm i\}$. Including all four
+factors makes the set closed.
+\begin{itemize}[nosep]
+  \item It has $4\times4=16$ elements.
+  \item The identity is $\id$.
+  \item Every element is its own inverse up to sign: $P^2=\pm\id$.
+\end{itemize}
+
+\begin{eqbox}[title={Equation (B2)}]
+\begin{equation}
+  \id=\begin{pmatrix}1&0\\0&1\end{pmatrix},\ X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\
+  Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\ Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+  \paper{B2}
+\end{equation}
+\end{eqbox}
+These are the same as eq.~(6).
+
+\begin{eqbox}[title={Equation (B3)}]
+\begin{equation}
+  \id\otimes X\otimes\id\otimes Y\in\cG\paper{B3}
+\end{equation}
+\end{eqbox}
+
+\textbf{Support notation.} List only the non-identity factors, each with its qubit
+number. So this operator is written $X_2Y_4$, and the set of qubits it touches, $\{2,4\}$,
+is its \emph{support}. The number of such qubits (here 2) is its \emph{weight}, which is
+the quantity that defines the distance. Example from the paper:
+$X_2\ket{00}=\ket0\otimes X\ket0=\ket{01}$.
+
+%=====================================================================
+\section{Appendix C: circuit notation}
+
+\begin{eqbox}[title={Equation (C1)}]
+\begin{equation}
+  \ket\psi=\alpha\ket0+\beta\ket1\xrightarrow{U=X_1Z_1}X_1Z_1\ket\psi=\alpha\ket1-\beta\ket0
+  \paper{C1}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+Right to left: first $Z$, which gives $\alpha\ket0-\beta\ket1$ (eq.~10). Then $X$ swaps
+the labels, which gives $\alpha\ket1-\beta\ket0$ (eq.~9).
+\end{deriv}
+\begin{center}
+\begin{quantikz}
+\lstick{$\ket\psi$} & \gate{Z} & \gate{X} & \qw\rstick{$XZ\ket\psi$}
+\end{quantikz}
+\end{center}
+In the circuit, $Z$ is drawn \emph{first} (on the left) because it acts first, even
+though it is written \emph{second} in the formula $XZ$ (\S\ref{sec:circuits}).
+
+\begin{eqbox}[title={Equations (C2) and (C3)}]
+\begin{align}
+  H&=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}\paper{C2}\\
+  H\ket0&=\tfrac1{\sqrt2}(\ket0+\ket1),\qquad H\ket1=\tfrac1{\sqrt2}(\ket0-\ket1)\paper{C3}
+\end{align}
+\end{eqbox}
+\begin{deriv}
+\begin{enumerate}
+  \item $H\ket0$ is the first column of $H$: $\tfrac1{\sqrt2}(1,1)^T=\tfrac1{\sqrt2}(\ket0+\ket1)$.
+  \item $H\ket1$ is the second column: $\tfrac1{\sqrt2}(1,-1)^T$.
+  \item \textbf{Why $\tfrac1{\sqrt2}$?} Without it the columns would have length
+        $\sqrt2$. With it they have length 1, and the matrix is unitary:
+        \[
+          H^\dagger H=\tfrac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix}
+          =\tfrac12\begin{pmatrix}2&0\\0&2\end{pmatrix}=\id .
+        \]
+  \item $H$ is real and symmetric, so $H^\dagger=H$, and therefore $H^2=\id$. Applying it
+        twice undoes it. That is exactly why the two $H$ gates in syndrome extraction
+        (\S\ref{sec:eq19}) cancel when the controlled gate has no effect.
+\end{enumerate}
+\end{deriv}
+
+\textbf{Multi-qubit gates (C.2).} A box spanning several wires is one operation on all of
+them. For example, $X_1X_2$ maps $\ket{00}\mapsto\ket{11}$.
+
+\textbf{Controlled gates (C.3).} The paper's one-line definition (``$G$ is applied to the
+target if the control is $\ket1$'') is expanded in full in \S\ref{sec:controlled}: the
+formula, the matrix, superposed controls, multi-target controls and phase kickback.
+
+\textbf{Measurement (C.4): the ``Hello World'' random bit.}
+\begin{center}
+\begin{quantikz}
+\lstick{$\ket0$} & \gate{H} & \meter{}
+\end{quantikz}
+\end{center}
+$H\ket0=\tfrac1{\sqrt2}\ket0+\tfrac1{\sqrt2}\ket1$, so by the Born rule outcome 0 has
+probability $|\tfrac1{\sqrt2}|^2=\tfrac12$, and so does outcome 1. This is a perfect coin
+flip. The double line after the meter carries the classical result.
+
+%=====================================================================
+\section{Appendix D: when do Paulis commute?}
+
+\begin{eqbox}[title={Equation (D1)}]
+\begin{equation}
+  X_1Z_1=-Z_1X_1,\qquad X_1Y_1=-Y_1X_1,\qquad Z_1Y_1=-Y_1Z_1\paper{D1}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+Multiply the matrices both ways.
+\begin{itemize}[nosep]
+  \item $XZ=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ and
+        $ZX=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$, so $ZX=-XZ$.
+  \item $XY=iZ$ and $YX=-iZ$, so $YX=-XY$.
+  \item $ZY=\begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&-i\\i&0\end{pmatrix}
+        =\begin{pmatrix}0&-i\\-i&0\end{pmatrix}=-iX$, and $YZ=iX$, so $YZ=-ZY$.
+\end{itemize}
+Any two \emph{different} non-identity Paulis anticommute. Any Pauli commutes with itself
+and with $\id$.
+\end{deriv}
+
+\begin{eqbox}[title={Equation (D2)}]
+\begin{equation}
+  Z_1Z_2X_1X_2=Z_1X_1Z_2X_2=(-1)X_1Z_1(-1)X_2Z_2=X_1X_2Z_1Z_2\paper{D2}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+\begin{enumerate}
+  \item First equality: $Z_2$ and $X_1$ act on different qubits, so they commute and can
+        be swapped. This regroups the product by qubit.
+  \item Second: use eq.~(D1) on each qubit. $Z_1X_1=-X_1Z_1$ and $Z_2X_2=-X_2Z_2$.
+  \item Third: $(-1)(-1)=+1$. Regroup again.
+\end{enumerate}
+\end{deriv}
+
+\textbf{The general rule} (Fact~\ref{fact:count}). Swap two Pauli strings qubit by qubit.
+Each qubit where they carry \emph{different non-identity} Paulis contributes a factor of
+$-1$. Every other qubit contributes $+1$. So
+\[
+  PQ=(-1)^{w}\,QP,\qquad w=\#\{\text{qubits where }P\text{ and }Q\text{ clash}\}.
+\]
+They commute if $w$ is even and anticommute if $w$ is odd.
+
+\begin{tryit}
+The paper's example: $X_1Z_2Z_3Z_5X_7$ and $X_1X_2X_5Z_7$.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Qubit & First & Second & Clash?\\
+\midrule
+1 & $X$ & $X$ & no (same Pauli)\\
+2 & $Z$ & $X$ & yes\\
+3 & $Z$ & $\id$ & no\\
+5 & $Z$ & $X$ & yes\\
+7 & $X$ & $Z$ & yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+$w=3$, which is odd, so they anticommute.
+\end{tryit}
+
+%=====================================================================
+\section{Corrections to the printed paper}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\raggedright}p{2.1cm}>{\raggedright}p{5.4cm}>{\raggedright\arraybackslash}p{6.4cm}}
+\toprule
+Where & As printed & Correct\\
+\midrule
+Eq.~(25) & $\cF_1=\Span\{\ket{100},\ket{110}\}$ & $\cF_1=\Span\{\ket{100},\ket{011}\}$\\
+Eq.~(32) & $\ket{01}_L$ line is missing a closing parenthesis &
+  $\tfrac1{\sqrt2}(\ket{0110}+\ket{1001})$\\
+Eq.~(35) & prefactor $\tfrac1{\sqrt2}$ in front of $(\id+X^{\otimes4})(\id+Z^{\otimes4})$ &
+  $\tfrac1{2\sqrt2}$; the final state is correct\\
+Eq.~(44) & $\cS_{[[9,3,3]]}$ & $\cS_{[[9,1,3]]}$\\
+Eqs.~(23)--(24) & normalisation ignores interference between the two branches &
+  exact for random (incoherent) errors; correct to leading order otherwise\\
+Eq.~(19) and Fig.~2 & the controlled gate is used without stating that it acts only
+  when the control is $\ket1$ & see \S\ref{sec:controlled} and \S\ref{sec:eq19}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\section{The whole paper on one page}
+
+\begin{enumerate}
+  \item \textbf{Errors are continuous but can be digitised} (eqs.~5--8). Any error is a
+        superposition of $\id$, $X$, $Z$ and $XZ$. Measuring a syndrome collapses it to
+        one of them.
+  \item \textbf{You cannot copy, but you can entangle} (eqs.~11--13). Spread one qubit's
+        information across several qubits, as $\alpha\ket{00\ldots}+\beta\ket{11\ldots}$.
+  \item \textbf{Ask parity questions, not value questions} (eqs.~14--18). Stabilizers
+        like $Z_1Z_2$ ask whether qubits agree, which reveals errors without revealing
+        the data.
+  \item \textbf{Ask them with an ancilla and a controlled gate} (eqs.~19, 29). The
+        $H$--controlled-$P$--$H$ circuit copies the stabilizer's eigenvalue ($\pm1$) onto
+        the ancilla as $0/1$, because the controlled gate acts only in the ancilla's
+        $\ket1$ branch.
+  \item \textbf{The syndrome rule}: a check fires if and only if the error
+        anticommutes with it. For Pauli strings, count the clashes (Appendix~D).
+  \item \textbf{Stabilizer codes} (eqs.~30--31). $m$ commuting, independent checks on
+        $n$ qubits leave $k=n-m$ logical qubits.
+  \item \textbf{Logical operators and distance} (\S4.2, eqs.~26, 33, 46). These are
+        errors that pass every check but change the data. The weight of the smallest one
+        is $d$, and a code corrects $t=\lfloor(d-1)/2\rfloor$ errors.
+  \item \textbf{Examples, in order of power.}
+        \begin{itemize}[nosep]
+          \item two-qubit code: detects bit flips;
+          \item three-qubit code: corrects bit flips;
+          \item $[[4,2,2]]$: detects both kinds of error;
+          \item Shor $[[9,1,3]]$: corrects both kinds;
+          \item surface codes: the same power using only neighbouring qubits, scalable
+                to any distance.
+        \end{itemize}
+  \item \textbf{Practice} (\S6). Decoding, thresholds, noisy measurements and the cost of
+        universal gates decide whether a code is useful in real hardware.
+\end{enumerate}

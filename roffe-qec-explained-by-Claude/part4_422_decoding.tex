@@ -1,0 +1,313 @@
+\chapter{The [[4,2,2]] code, encoding and decoding (eqs.~32--38)}\label{ch:422}
+
+%=====================================================================
+\section{The [[4,2,2]] detection code (\S4.3)}
+
+This is the smallest code that detects \emph{both} bit flips and phase flips. It uses
+$n=4$ qubits to hold $k=2$ logical qubits, with distance $d=2$.
+
+\textbf{The stabilizers.}
+\[
+  \cS_{[[4,2,2]]}=\langle X_1X_2X_3X_4,\ Z_1Z_2Z_3Z_4\rangle .
+\]
+\begin{itemize}[nosep]
+  \item They commute: they clash on all 4 qubits, which is even (Fact~\ref{fact:count}).
+  \item There are $m=2$ independent generators, so $k=n-m=4-2=2$ logical qubits and a
+        codespace of dimension $2^2=4$.
+  \item $Z_1Z_2Z_3Z_4$ checks the parity of all four bits. $X_1X_2X_3X_4$ is its
+        ``phase'' counterpart.
+\end{itemize}
+
+\begin{eqbox}[title={Equation (32)}]
+\begin{equation}
+  \cC_{[[4,2,2]]}=\Span\left\{
+  \begin{aligned}
+    \ket{00}_L&=\tfrac1{\sqrt2}(\ket{0000}+\ket{1111})\\
+    \ket{01}_L&=\tfrac1{\sqrt2}(\ket{0110}+\ket{1001})\\
+    \ket{10}_L&=\tfrac1{\sqrt2}(\ket{1010}+\ket{0101})\\
+    \ket{11}_L&=\tfrac1{\sqrt2}(\ket{1100}+\ket{0011})
+  \end{aligned}\right\}\paper{32}
+\end{equation}
+\end{eqbox}
+(The paper's printing of the $\ket{01}_L$ line is missing a closing parenthesis.)
+
+\textbf{The paper just states these. Here is how to find them from the stabilizers.}
+\begin{deriv}
+\begin{enumerate}
+  \item \textbf{Condition from $Z_1Z_2Z_3Z_4$.} On a 4-bit string,
+        \[Z_1Z_2Z_3Z_4\ket{b_1b_2b_3b_4}=(-1)^{b_1+b_2+b_3+b_4}\ket{b_1b_2b_3b_4}.\]
+        The
+        $+1$ eigenspace is spanned by the strings with an \emph{even} number of 1s. Of the
+        16 strings, 8 are even:
+        \[0000,\ 1111,\ 0110,\ 1001,\ 1010,\ 0101,\ 1100,\ 0011.\]
+  \item \textbf{Condition from $X_1X_2X_3X_4$.} It flips every bit:
+        $X_1X_2X_3X_4\ket b=\ket{\bar b}$, where $\bar b$ is the complement. For a state
+        to have eigenvalue $+1$, it must equal its own complement-image. That requires
+        each string and its complement to appear with the \emph{same} amplitude.
+  \item \textbf{Pairing.} The complement of an even string is even (4 minus an even
+        number is even), so the 8 even strings pair up as
+        $\{0000,1111\}$, $\{0110,1001\}$, $\{1010,0101\}$ and $\{1100,0011\}$.
+  \item \textbf{Result.} For each pair, $\tfrac1{\sqrt2}(\ket b+\ket{\bar b})$ satisfies
+        both conditions. The four such states share no strings, so they are orthonormal,
+        and four is exactly the dimension we counted. They span the codespace.
+  \item \textbf{Labels.} Which state is called $\ket{00}_L$, $\ket{01}_L$, \dots{} is a
+        choice. It is fixed by the choice of logical operators in eq.~(33), as checked
+        below.
+\end{enumerate}
+\end{deriv}
+
+\begin{tryit}
+Check $\ket{01}_L$ against both stabilizers. $Z_1Z_2Z_3Z_4$ on $\ket{0110}$: two 1s, so
+the sign is $+1$. On $\ket{1001}$: two 1s, $+1$. And
+$X_1X_2X_3X_4(\ket{0110}+\ket{1001})=\ket{1001}+\ket{0110}$, which is the same state. Both
+eigenvalues are $+1$.
+\end{tryit}
+
+\subsection*{The encoder (paper's Fig.~5), derived}
+We want a circuit that takes $\ket{a}\ket{b}\ket0\ket0$ (two data bits plus two fresh
+qubits) to $\ket{ab}_L$. Every codeword has the form $\tfrac1{\sqrt2}(\ket s+\ket{\bar s})$,
+where $s$ is the even-parity string $a,\,b,\,a\oplus b,\,0$:
+\[
+  \ket{ab}_L=\tfrac1{\sqrt2}\big(\ket{a,\ b,\ a\oplus b,\ 0}+\ket{\bar a,\ \bar b,\ \overline{a\oplus b},\ 1}\big).
+\]
+(Check: $a=0$, $b=1$ gives $\ket{0110}+\ket{1001}$, which is $\ket{01}_L$.)
+
+\begin{center}
+\begin{quantikz}
+\lstick{$\ket a_1$} & \ctrl{2} & \qw & \qw & \targ{} & \qw & \qw & \qw\\
+\lstick{$\ket b_2$} & \qw & \ctrl{1} & \qw & \qw & \targ{} & \qw & \qw\\
+\lstick{$\ket0_3$} & \targ{} & \targ{} & \qw & \qw & \qw & \targ{} & \qw\\
+\lstick{$\ket0_4$} & \qw & \qw & \gate{H} & \ctrl{-3} & \ctrl{-2} & \ctrl{-1} & \qw
+\end{quantikz}
+\end{center}
+
+\begin{deriv}
+\begin{enumerate}
+  \item \textbf{CNOTs $1\to3$ and $2\to3$} (parity). Qubit 3 is flipped once for each 1
+        among $a,b$:
+        $\ket{a,b,0,0}\mapsto\ket{a,\,b,\,a\oplus b,\,0}$. The string now has even parity,
+        which satisfies $Z_1Z_2Z_3Z_4$.
+  \item \textbf{$H$ on qubit 4.}
+        $\mapsto\tfrac1{\sqrt2}\big(\ket{a,b,a\oplus b,0}+\ket{a,b,a\oplus b,1}\big)$.
+        Two branches now exist.
+  \item \textbf{CNOTs from qubit 4 onto 1, 2, 3} (fan-out). In the branch where qubit 4
+        is 0, nothing happens. In the branch where it is 1, qubits 1--3 are all flipped,
+        which gives $\ket{\bar a,\bar b,\overline{a\oplus b},1}$. The result is
+        $\tfrac1{\sqrt2}(\ket s+\ket{\bar s})=\ket{ab}_L$.
+\end{enumerate}
+\end{deriv}
+\begin{idea}
+The parity CNOTs make each string obey the $Z$-check. The $H$ followed by the fan-out
+CNOTs adds ``the same string with every bit flipped'', which is exactly what the $X$-check
+requires. The controlled gates fire only in the branch where qubit 4 is $\ket1$
+(\S\ref{sec:controlled}), and that is what produces the complement in just one branch.
+\end{idea}
+
+\subsection*{Detecting errors (Table 3)}
+Syndrome extraction measures $Z_1Z_2Z_3Z_4$ with ancilla $A_1$ and $X_1X_2X_3X_4$ with
+ancilla $A_2$, using the circuit of eq.~(29) for each.
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Error & Clashes with $Z_1Z_2Z_3Z_4$ & Clashes with $X_1X_2X_3X_4$ & $S=s_1s_2$\\
+\midrule
+$X_j$ (any $j$) & 1 (odd) & 0 & 10\\
+$Z_j$ & 0 & 1 (odd) & 01\\
+$Y_j$ & 1 & 1 & 11\\
+\bottomrule
+\end{tabular}
+\end{center}
+$Y_j$ clashes with both, because $Y$ differs from both $X$ and $Z$. Every single-qubit
+error gives a non-zero syndrome, so every single error is \emph{detected}. But all four
+$X_j$ give the same syndrome, so we cannot tell \emph{which} qubit was hit. The code
+detects but does not correct.
+
+\begin{eqbox}[title={Equation (33)}]
+\begin{equation}
+  \cL_{[[4,2,2]]}=\left\{
+  \begin{aligned}
+    \bar X_1&=X_1X_3, & \bar Z_1&=Z_1Z_4\\
+    \bar X_2&=X_2X_3, & \bar Z_2&=Z_2Z_4
+  \end{aligned}\right\}\paper{33}
+\end{equation}
+\end{eqbox}
+
+\textbf{Check 1: each commutes with both stabilizers.} Use the counting rule. $X_1X_3$
+clashes with $Z_1Z_2Z_3Z_4$ on qubits 1 and 3 (2, even) and with $X_1X_2X_3X_4$ on none.
+The other three are the same pattern.
+
+\textbf{Check 2: the right pairs anticommute.}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Pair & Clash positions & Result\\
+\midrule
+$\bar X_1=X_1X_3$ vs $\bar Z_1=Z_1Z_4$ & qubit 1 & anticommute (as required)\\
+$\bar X_2=X_2X_3$ vs $\bar Z_2=Z_2Z_4$ & qubit 2 & anticommute (as required)\\
+$\bar X_1=X_1X_3$ vs $\bar Z_2=Z_2Z_4$ & none & commute (different logical qubits)\\
+$\bar X_2=X_2X_3$ vs $\bar Z_1=Z_1Z_4$ & none & commute\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Check 3: they do the right thing to the codewords of eq.~(32).}
+\begin{itemize}
+  \item $\bar X_1\ket{00}_L=X_1X_3\tfrac1{\sqrt2}(\ket{0000}+\ket{1111})
+        =\tfrac1{\sqrt2}(\ket{1010}+\ket{0101})=\ket{10}_L$. The first logical bit
+        flipped.
+  \item $\bar X_2\ket{00}_L=\tfrac1{\sqrt2}(\ket{0110}+\ket{1001})=\ket{01}_L$. The
+        second logical bit flipped.
+  \item $\bar Z_1=Z_1Z_4$ on $\ket{10}_L$: for $\ket{1010}$ the sign is
+        $(-1)\cdot(+1)=-1$, and for $\ket{0101}$ it is $(+1)\cdot(-1)=-1$. So
+        $\bar Z_1\ket{10}_L=-\ket{10}_L$: a minus sign because the first logical bit is
+        1.
+  \item $\bar Z_1$ on $\ket{01}_L$: $\ket{0110}$ gives $(+1)(+1)$ and $\ket{1001}$ gives
+        $(-1)(-1)$. So $+\ket{01}_L$, because the first logical bit is 0.
+\end{itemize}
+These are exactly the actions of $X$ and $Z$ on bare qubits, so the labels in eq.~(32)
+are consistent.
+
+\textbf{Distance.} Every weight-1 error is detected, so $d\ge2$. $\bar X_1=X_1X_3$ is
+undetectable (it commutes with $\cS$) and does damage, and it has weight 2. So $d=2$, and
+by eq.~(2), $t=0$. When an error is detected, the usual response is to discard and start
+again (``repeat until success'').
+
+%=====================================================================
+\section{A universal encoder via projection (\S4.4)}
+
+\begin{eqbox}[title={Equation (34)}]
+\begin{equation}
+  \ket0_L=\frac1N\prod_{P_i\in\langle\cS\rangle}(\id^{\otimes n}+P_i)\ket{0^{\otimes n}}
+  \paper{34}
+\end{equation}
+\end{eqbox}
+
+\textbf{Symbols.} $\prod$ means ``multiply all of these together''. The product runs over
+the generators $P_i$. $\ket{0^{\otimes n}}=\ket{00\cdots0}$ is all qubits in $\ket0$.
+$N$ is whatever number makes the result have length 1.
+
+\begin{deriv}
+\begin{enumerate}
+  \item By Fact~\ref{fact:proj}, $\tfrac12(\id+P_i)$ keeps only the $+1$ part with
+        respect to $P_i$.
+  \item Applying all of them keeps only the part that is $+1$ for \emph{every}
+        generator, which is exactly the codespace. They commute, so the order does not
+        matter.
+  \item Direct check that the output is stabilized. For any generator $G_j$,
+        $G_j(\id+G_j)=G_j+G_j^2=G_j+\id$, the same factor again. Move $G_j$ through the
+        product (everything commutes) until it meets its own factor, and it is absorbed.
+        So $G_j\ket0_L=\ket0_L$ for all $j$.
+  \item The factors of $\tfrac12$ have been absorbed into $N$.
+  \item This works whenever $\ket{0\cdots0}$ has some overlap with the codespace, so the
+        projection is not zero. That is true for every code in the paper.
+\end{enumerate}
+\end{deriv}
+
+\begin{eqbox}[title={Equation (35)}]
+\begin{equation}
+  \ket{00}_L=\tfrac1{\sqrt2}(\id^{\otimes4}+X_1X_2X_3X_4)(\id^{\otimes4}+Z_1Z_2Z_3Z_4)\ket{0000}
+  =\tfrac1{\sqrt2}(\ket{0000}+\ket{1111})\paper{35}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+Work right to left (\S\ref{sec:vectors}).
+\begin{enumerate}
+  \item $Z_1Z_2Z_3Z_4\ket{0000}=\ket{0000}$ (no 1s, so the sign is $+1$). So
+        $(\id+Z_1Z_2Z_3Z_4)\ket{0000}=\ket{0000}+\ket{0000}=2\ket{0000}$.
+  \item $X_1X_2X_3X_4\ket{0000}=\ket{1111}$. So
+        $(\id+X_1X_2X_3X_4)\,2\ket{0000}=2\ket{0000}+2\ket{1111}$.
+  \item Length: $\sqrt{2^2+2^2}=2\sqrt2$. Dividing gives
+        $\tfrac1{\sqrt2}(\ket{0000}+\ket{1111})$.
+\end{enumerate}
+\end{deriv}
+\begin{warn}
+The paper writes $\tfrac1{\sqrt2}$ as the prefactor of the operator product. By the
+calculation above, the right prefactor there is $\tfrac1{2\sqrt2}$ ($N=2\sqrt2$). The
+final state on the right of eq.~(35) is correct.
+\end{warn}
+The other three codewords come from applying logical operators: $\ket{10}_L=\bar X_1\ket{00}_L$,
+$\ket{01}_L=\bar X_2\ket{00}_L$ and $\ket{11}_L=\bar X_1\bar X_2\ket{00}_L$.
+
+\subsection*{Doing the projection physically}
+A projection is not a gate (it is not unitary). The paper's point is that measurement
+does it for us: running the syndrome-extraction circuit on $\ket{0000}$ projects onto one
+of the two eigenspaces at random.
+
+\begin{eqbox}[title={Equation (36)}]
+\begin{equation}
+  \tfrac12(\id^{\otimes4}+X_1X_2X_3X_4)\ket{0000}\ket0_A
+  +\tfrac12(\id^{\otimes4}-X_1X_2X_3X_4)\ket{0000}\ket1_A\paper{36}
+\end{equation}
+\end{eqbox}
+\begin{deriv}
+\begin{enumerate}
+  \item This is eq.~(29) with no error ($E=\id$), $P=X_1X_2X_3X_4$ and input
+        $\ket{0000}$.
+  \item Expand: $\tfrac12(\ket{0000}+\ket{1111})\ket0_A+\tfrac12(\ket{0000}-\ket{1111})\ket1_A$.
+  \item Here \emph{both} branches survive, because $\ket{0000}$ is not yet an eigenstate
+        of $X_1X_2X_3X_4$. Each branch has squared length
+        $\tfrac14(1+1)=\tfrac12$, so the outcomes 0 and 1 are equally likely
+        (Fact~\ref{fact:partial}).
+  \item \textbf{Outcome 0}: the state is $\tfrac1{\sqrt2}(\ket{0000}+\ket{1111})=\ket{00}_L$.
+        Done.
+  \item \textbf{Outcome 1}: the state is $\tfrac1{\sqrt2}(\ket{0000}-\ket{1111})$, which
+        has the wrong sign. Fix it with an operator that anticommutes with
+        $X_1X_2X_3X_4$ (to flip that sign) but commutes with $Z_1Z_2Z_3Z_4$ (to keep
+        the other check). $Z_1$ works:
+        $Z_1(\ket{0000}-\ket{1111})=\ket{0000}+\ket{1111}$.
+  \item The $Z_1Z_2Z_3Z_4$ measurement now returns $+1$ with certainty, since both
+        strings are even. We have prepared $\ket{00}_L$.
+\end{enumerate}
+\end{deriv}
+
+%=====================================================================
+\section{Correcting errors (\S4.5)}
+
+For codes with $d\ge3$ (so $t\ge1$), one round of active error correction (paper's
+Fig.~6) works like this:
+\begin{enumerate}[nosep]
+  \item The encoded state $\ket\psi_L$ suffers an error $E$.
+  \item All $m$ stabilizers are measured, giving the syndrome $S$.
+  \item A classical algorithm, the \textbf{decoder}, maps $S$ to a guess of the error and
+        outputs a \textbf{recovery} operation $\cR$. In the simplest form this is a lookup
+        table, like Table~2.
+  \item $\cR$ is applied to the code qubits.
+\end{enumerate}
+
+\begin{eqbox}[title={Equation (37)}]
+\begin{equation}
+  \cR E\ket\psi_L=(+1)\ket\psi_L\paper{37}
+\end{equation}
+\end{eqbox}
+\textbf{Meaning: success.} After error then recovery, the data is back exactly as it was.
+\begin{itemize}
+  \item The obvious way: $\cR=E^\dagger$ (for Paulis $E^\dagger=E$), so
+        $\cR E=E^2=\id$. The decoder guessed the exact error.
+  \item The less obvious way: $\cR E$ is any \emph{stabilizer}. Then
+        $\cR E\ket\psi_L=\ket\psi_L$ by the definition of a stabilizer. The decoder can be
+        ``wrong'' about the error and still succeed. This is called \emph{degeneracy},
+        and the Shor code below gives an example.
+\end{itemize}
+
+\begin{eqbox}[title={Equation (38)}]
+\begin{equation}
+  \cR E\ket\psi_L=L\ket\psi_L\paper{38}
+\end{equation}
+\end{eqbox}
+\textbf{Meaning: failure.} The recovery always restores a zero syndrome, since that is
+what it was chosen to do. So $\cR E$ commutes with every stabilizer. By \S4.2, that leaves
+two possibilities: $\cR E$ is a stabilizer (success, eq.~37) or a non-trivial logical
+operator $L$ (failure, eq.~38). In the failure case the state looks perfectly healthy but
+the data has been silently changed.
+
+\begin{tryit}
+Three-qubit code, error $E=X_1X_2$ (two flips, more than $t=1$).
+\begin{itemize}[nosep]
+  \item Table~2: the syndrome is 01, the same as for $X_3$.
+  \item The decoder applies $\cR=X_3$.
+  \item $\cR E=X_1X_2X_3=\bar X$: a logical bit flip, exactly eq.~(38).
+\end{itemize}
+The code fails because the error exceeded its correction capacity. That happens with
+probability about $3p^2$, the same as the classical repetition code.
+\end{tryit}

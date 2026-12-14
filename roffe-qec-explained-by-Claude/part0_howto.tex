@@ -1,0 +1,53 @@
+\chapter*{How to read this document}
+\addcontentsline{toc}{chapter}{How to read this document}
+
+\textbf{Who this is for.} Readers who are comfortable with algebra but have never studied
+quantum mechanics or quantum computing. That includes physicists and mathematicians from
+other fields, computer scientists, and anyone who has finished high school and is willing
+to work through calculations with a pencil.
+
+\textbf{What you need already.}
+\begin{itemize}
+  \item Ordinary algebra: expanding brackets, squaring, fractions.
+  \item Knowing what a matrix is helps, but Chapter~\ref{ch:toolkit} explains it anyway.
+  \item Nothing about quantum physics.
+\end{itemize}
+
+\textbf{How it is organised.}
+\begin{itemize}
+  \item \textbf{Chapter~\ref{ch:toolkit} (the toolkit)} builds every concept the paper
+        uses without explanation: complex numbers, vectors, the $\ket{\cdot}$ notation,
+        qubits, measurement, many-qubit states, gates, \emph{controlled} gates, and
+        commuting and anticommuting operators. Skip what you already know, but do read
+        \S\ref{sec:controlled} on controlled gates. Equation~(19), the heart of the
+        paper, cannot be understood without it.
+  \item \textbf{Chapters 2--6} go through the paper in order. Every numbered equation
+        appears in a grey box with the paper's number, followed by
+        \begin{itemize}
+          \item what each symbol means,
+          \item a derivation in which every step is written out,
+          \item a concrete check with numbers where that helps, and
+          \item a one-paragraph ``plain-language idea''.
+        \end{itemize}
+  \item \textbf{The last chapter} covers the paper's appendices and lists the errors in
+        the printed equations.
+\end{itemize}
+
+\textbf{Four kinds of boxes.}
+\begin{idea}[title={Plain-language idea}]
+What the equation \emph{means}, without symbols.
+\end{idea}
+\begin{tryit}
+A small calculation you can do yourself to confirm a claim.
+\end{tryit}
+\begin{warn}
+A common confusion, or a place where the paper is imprecise or wrong.
+\end{warn}
+\begin{eqbox}[title={Equation (n) from the paper}]
+The equation exactly as the paper states it, numbered the same way.
+\end{eqbox}
+
+\textbf{Advice.} Do the ``check it yourself'' calculations on paper. Quantum error
+correction looks mysterious from the outside, but nearly all of it is multiplying small
+matrices and keeping track of plus and minus signs. Once you have done a few by hand, the
+rest of the paper reads like a sequence of the same three or four tricks.

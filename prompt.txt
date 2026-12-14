@@ -1,0 +1,57 @@
+You are building a portfolio-grade QEC decoder project in Python, working autonomously in this repo. I am a physicist (HEP) who knows QEC theory. I have a very limited token budget, so be efficient: no long explanations, no rewriting working code, no unrequested extras.
+
+GOAL: surface-code decoding with circuit-level noise, culminating in decoding a lattice-surgery (XX or ZZ merge) experiment, with my own union-find decoder benchmarked against existing decoders.
+
+=== STANDING RULES (apply throughout) ===
+Scope
+- This repo (QEC-diary) already contains my other files. ALL work goes inside the `vibe-(de)coding/` folder. Do not modify, move, or delete anything outside it, except .gitignore. The root README exists already, so the project write-up goes in vibe-(de)coding/INSTRUCTION.md.
+- The folder name contains parentheses: ALWAYS quote the path in shell commands, and run every command from inside it.
+Testing and honesty
+- Each milestone has ACCEPTANCE TESTS. Write the tests first, run them, and do not start the next milestone until they pass. If a test still fails after 3 serious debugging attempts, record it in STATUS.md as BLOCKED with your diagnosis and move on to the next milestone that does not depend on it.
+- Never fake results. Plots and numbers must come from real runs. Never loosen a test to make it pass; if you think a threshold is wrong, explain why in STATUS.md.
+- Keep Monte Carlo runs small enough to finish in minutes (sinter with max_shots and max_errors caps, smaller caps for pure-Python decoders). Report statistical error bars on all logical error rates.
+Cost control
+- Never print long outputs. Redirect test and simulation logs to files and show me only the last 20 lines or a summary.
+- Do not re-read files you just wrote. Do not paste whole files back in explanations.
+- Maintain STATUS.md (milestones done/failed, test results, known issues, next step) and update it after every milestone, in the same commit as the work, so a new session can resume cheaply.
+Git conventions
+- Commit after every logical unit that passes its tests, not only per milestone. One-line imperative subject prefixed with the milestone, e.g. "m1: stim circuit generation + test".
+- Stage only files inside vibe-(de)coding/ (plus .gitignore if changed). Check `git status` before every commit. Never commit secrets or .env files. (Or just add them to .gitignore.)
+- Never commit with failing tests unless the message starts with "WIP:" and STATUS.md says why.
+- Never rewrite history or force-push.
+
+=== STEP 1: PREFLIGHT ===
+- Run `git status`, `git log --oneline -5`, and list the repo root. Read nothing else unless needed.
+- Do NOT run `git init`. Create and switch to branch `qec-decoder`. Never commit to main.
+
+=== STEP 2: M0 ENVIRONMENT ===
+- All commands run inside Docker: `docker compose run --rm dev <cmd>`, from vibe-(de)coding/. Do not install anything on the host.
+- Create Dockerfile and docker-compose.yml there if missing (python 3.12-slim, repo folder mounted at /work, PYTHONPATH=/work/src).
+- Base image python:3.12-slim with build-essential, cmake, git, pkg-config installed. Do not switch base images unless an install fails for a reason that a different base would fix; if so, note why in STATUS.md. Prefer prebuilt wheels; only compile from source if no wheel exists.
+- Stack (use, do not reimplement): stim, sinter, pymatching, ldpc (BP+OSD), numpy, scipy, matplotlib, pytest. tqec is optional: before using it, read its installed version's docs/source and use only APIs that actually exist.
+- Build the image, confirm `import stim, sinter, pymatching, ldpc` works, write exact versions to requirements.lock, and make the Dockerfile install from that lock. If ldpc fails after 2 attempts, drop BP+OSD, note it in STATUS.md, and continue.
+- Layout: package in src/, tests in tests/, pyproject.toml with pinned versions, Makefile with targets test, m1, m2, m3, m4, m5.
+- Commit, tag `decoder-m0-done`.
+
+=== STEP 3: MILESTONES (in order; tag each as decoder-mN-done when its tests pass) ===
+M1 Baseline harness: rotated surface code memory experiment via stim.Circuit.generated with circuit-level depolarizing noise, d=3,5,7, p sweep around 0.3%-1.5%, decoded with PyMatching via sinter. Plot logical error rate vs p with error bars.
+  Tests: logical error rate decreases with d well below threshold and increases with d well above; estimated crossing in roughly 0.5%-1.1%; noiseless circuit has deterministic detectors.
+
+M2 Own decoder: implement a union-find decoder from scratch (weighted growth, cluster merging, peeling) operating on a graphlike stim DetectorErrorModel (handle `^` decomposed hyperedges cleanly). Implement sinter.Decoder and sinter.CompiledDecoder (`decode_shots_bit_packed`).
+  Tests: unit tests on tiny hand-built graphs for growth, merging, peeling; on d=3,5 memory data, logical error rate within a reasonable factor of PyMatching at the same p; decoding runtime recorded.
+
+M3 Lattice surgery data: generate a Z-Z or X-X merge of two distance-d patches (d=3, then 5) as a Stim circuit (via tqec if its API works, otherwise hand-built: initialize two patches, run merge rounds measuring the joint logical parity, then split). Define detectors and logical observables carefully. Visualize all .stim files.
+  Tests: with noise off, all detectors are deterministic and observables behave as expected over many shots; with noise on, stim builds a detector error model without non-deterministic-detector errors.
+
+M4 Decode the merge: decode M3 with PyMatching on the full graph (decompose_errors=True where needed). Then implement a sliding-window decoder (window size w, commit size c) in time and compare accuracy to full-graph decoding. Also run the M2 union-find on the merge if the graph is graphlike.
+  Tests: windowed vs full-graph logical error rates; document accuracy lost as a function of window size.
+
+M5 Comparison and write-up: PyMatching (MWPM), correlated matching if available, BP+OSD via ldpc, own union-find. Plot accuracy and decode time. Write INSTRUCTION.md with install, how to reproduce each figure, a short explanation of the lattice-surgery decoding graph (what changes at the seam), and an honest limitations section.
+
+=== STEP 4: FINISH ===
+- Update STATUS.md with final state. Confirm `git status` is clean and only vibe-(de)coding/ (and .gitignore) changed versus main.
+- Write explanation of what was done and the results in RESULTS.md.
+-  Check if everything you wrote is correct and add test for how to spot bug.
+- Push the branch `qec-decoder` (and tags). Do not merge or touch main.
+
+Start with Step 1 now. After each milestone give me a 3-line summary, then continue automatically until all milestones are done or blocked.
