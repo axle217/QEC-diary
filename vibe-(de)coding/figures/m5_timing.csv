@@ -1,0 +1,19 @@
+decoder,kind,d,p,us_per_shot
+bp+osd,memory,3,0.005,47.0
+bp+osd,memory,5,0.005,2282.9
+bp+osd,zz-merge,3,0.005,3758.8
+bp+osd,zz-merge,5,0.005,164481.7
+pymatching,memory,3,0.005,0.2
+pymatching,memory,5,0.005,1.5
+pymatching,zz-merge,3,0.005,1.5
+pymatching,zz-merge,5,0.005,11.3
+pymatching-correlated,memory,3,0.005,0.4
+pymatching-correlated,memory,5,0.005,4.0
+pymatching-correlated,zz-merge,3,0.005,4.6
+pymatching-correlated,zz-merge,5,0.005,30.8
+uf (own),memory,3,0.005,8.6
+uf (own),memory,5,0.005,80.8
+uf (own),zz-merge,3,0.005,94.0
+uf (own),zz-merge,5,0.005,1248.7
+window(2d,d),zz-merge,3,0.005,2.8
+window(2d,d),zz-merge,5,0.005,20.7

@@ -9,7 +9,7 @@ Run everything from `vibe-(de)coding/` via `docker compose run --rm dev <cmd>` (
 | M2 union-find | DONE (12/12 tests) | decoder-m2-done |
 | M3 lattice surgery | DONE (17/17 tests) | decoder-m3-done |
 | M4 windowed decoding | DONE (9/9 tests) | decoder-m4-done |
-| M5 comparison + write-up | TODO | |
+| M5 comparison + write-up | DONE (3/3 tests; full suite 50/50) | decoder-m5-done |
 
 ## Notes
 - Image: python:3.12-slim + build-essential/cmake/git/pkg-config; all packages from prebuilt wheels, pinned in `requirements.lock`.
@@ -19,7 +19,10 @@ Run everything from `vibe-(de)coding/` via `docker compose run --rm dev <cmd>` (
 - M2: pure-Python weighted UF (event-driven growth, half-edge rates, BFS-forest peeling), `^` components split into independent edges. UF/PM LER ratio 0.9-1.33 over d=3,5,7, p=0.3-1.2% (300-error caps). Decode time (1 thread): UF 5/42/200 us vs PM 0.1/0.8/2.6 us per shot at d=3/5/7, p=0.3%. `figures/m2_*`.
 - M3: own rotated-code generator (`surgery.py`), validated vs stim's generated circuit (same graphlike distance, LER within stat. error). ZZ merge hand-built: A=[0,d-1], seam x=d in |+>, B=[d+1,2d]; d rounds per phase (separate/merged/split). Observables: Z-basis {ZZ_merge, Z_A, Z_B}; X-basis {X_A X_B}. Graphlike distance = d for d=3,5. Circuits in `circuits/`, layout `figures/m3_layout.png`. tqec not used.
 - M4: sliding window in detector time coord (`window.py`), batched via PyMatching fault ids (obs bits + artificial-defect bits). ZZ merge, p=0.5%, c=w//2: d=5 LER ratio window/full = 2.8 (w=2), 1.6 (w=3), 1.28 (w=4), ~1.0-1.1 for w>=5; d=3 all within ~13%. UF on merge: ~1.3x PM at d=3, ~1.0-1.3x at d=5. `figures/m4_*`.
+- M5: PM, PM-correlated (sinter built-in), BP+OSD (own sinter wrapper around ldpc.BpOsdDecoder, product-sum BP: min-sum 0.625 failed 0.7% of single faults on merge DEM), UF, window. At p=0.5% d=5 merge: corr-PM 0.057 < BP+OSD 0.070 < PM 0.085 ~ window 0.085 ~ UF 0.090. BP+OSD 164 ms/shot on d=5 merge. `make m5` ~20 min (BP+OSD dominates); `python scripts/m5_compare.py --plot-only` replots from `logs/m5_resume.csv` + `figures/m5_timing.csv`.
+- Known issue (fixed): m5 first run appended sinter results from a shared resume file per collect call -> duplicate table rows; stats are now read back with `sinter.read_stats_from_csv_files`. Timings in `m5_timing.csv` were recovered from that run's table (same values).
+- Sinter overshoots max_errors with 16 workers (large batches); some points have ~2x nominal errors.
 - Logs go to `logs/` (gitignored).
 
 ## Next step
-M5: decoder comparison (PM, correlated PM, BP+OSD, UF) accuracy + time; INSTRUCTION.md.
+All milestones done; nothing blocked. Possible extensions: XX merge, parallel window decoding, compiled UF (C++/numba), BP+OSD parameter sweep, d=7 merge.
