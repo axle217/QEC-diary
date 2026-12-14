@@ -9,11 +9,13 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
 \usepackage{listings}
+\usepackage{caption}
 \lstset{language=Python, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
   frame=single, framerule=0.3pt, rulecolor=\color{black!30}, backgroundcolor=\color{black!3},
   keywordstyle=\color{blue!60!black}, commentstyle=\color{green!40!black}, stringstyle=\color{red!50!black},
   breaklines=true, showstringspaces=false, aboveskip=4pt, belowskip=4pt}
 \newcommand{\snip}[1]{\input{snip_#1.tex}}
+\input{generated_literature.tex}
 \setlist{itemsep=2pt,topsep=3pt}
 
 \newcommand{\fig}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox{0.8\linewidth}{\centering\small missing \texttt{#1}: regenerate the PNGs (Sec.~\ref{sec:regen})}}}}
@@ -301,6 +303,147 @@ That is: round 0 only in the preparation basis, merge-first round without the se
 \item \textbf{$X$ variant.} The $X$ file has no red node-pair edges at all: every error that flips $X_AX_B$ is a boundary edge (40 pink nodes).
 \end{itemize}
 
+
+
+%======================================================================
+\section{Comparison with the literature}\label{sec:lit}
+
+This chapter puts our numbers (\texttt{RESULTS.md}, \texttt{figures/*.csv}) next to published results and reference implementations that do the same or similar things. Every number quoted from a reference was read in the paper or repository itself, in the section given. Where the setups differ, the difference is stated and the comparison is made at the level it supports: same number, same ratio or same trend. Tables marked \emph{generated} come from \texttt{scripts/compare\_references.py}.
+
+\subsection{Overview}
+{\small
+\begin{longtable}{p{0.15\linewidth}p{0.33\linewidth}p{0.3\linewidth}p{0.12\linewidth}}
+\toprule
+topic & reference result & ours & verdict \\ \midrule \endhead
+MWPM threshold, rotated memory & 0.70\% (batch MWPM, uniform circuit noise $p$, per $d$ rounds, $d=3..17$) \cite{tan}; 0.817(5)\% (resets/measurements flip with $2p/3$, critical-exponent fit) \cite{higgott} & crossings 0.63\% ($d$=3/5), 0.71\% (3/7), 0.76\% (5/7) & consistent \\
+weighted UF vs MWPM & thresholds 0.795(1)\% vs 0.817(5)\% \cite{higgott}; 0.62\% vs 0.72\% (toric) \cite{hnb}; 0.55\% vs 0.70\% \cite{tan} & LER ratio UF/MWPM: mean 1.01 / 1.10 / 1.06 at $d$=3/5/7 & consistent with \cite{higgott} \\
+correlated matching & $\Lambda_{3\to5}$ improved $\approx2\times$ at $p=1$--$2\times10^{-4}$ \cite{fowler13} & $\Lambda_{3\to5}$ improved 1.24/1.33/1.46$\times$ at $p$=0.7/0.5/0.3\% & consistent trend \\
+BP-based decoders vs MWPM & belief-matching threshold 0.94\% vs 0.82\% \cite{higgott}; BP alone often fails to converge \cite{higgott} & BP+OSD LER $-32\%$ (memory $d=5$, $p=0.5\%$); min-sum BP converged to wrong codewords & consistent \\
+MWPM speed & $<1\,\mu$s per round, $d=17$, $p=0.1\%$, one core \cite{sparseblossom} & 0.3--0.4\,$\mu$s per round ($d$=5--7, $p$=0.3--0.5\%) & consistent \\
+sliding window & $n_\text{buf}=n_\text{com}=d$: no noticeable loss \cite{skoric}; larger buffer $\Rightarrow$ lower LER \cite{tan} & $(w,c)=(2d,d)$: no loss; small buffers lose up to 2.8$\times$ & consistent \\
+ZZ merge protocol & outcome = product of new ZZ stabilizers, $d$ code cycles \cite{litinski}; Crumble's \emph{Surgery (MZZ)} example \cite{crumble} & same construction (Table~\ref{tab:crumblecmp}) & consistent \\
+time-like failures & suppressed exponentially in the number of merge rounds $d_m$ \cite{cc} & \texttt{ZZ}-only failures 1.25\%$\to$0.62\% for $d=3\to5$ & consistent \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Threshold of the rotated memory with MWPM}
+\begin{itemize}
+\item \textbf{Ours.} Pairwise crossings of $d=3,5,7$ (M1): 0.63\%, 0.71\%, 0.76\%.
+\item \textbf{Tan et al.} \cite{tan} use ``independent depolarizing noise ... with rate $p$ for the entire circuit'', which is essentially our model. They report a batch (global) MWPM threshold of \textbf{0.70\%} per $d$ rounds, from $d=3$ to 17 (their Fig.~3). Our $d=3/7$ crossing (0.71\%) agrees.
+\item \textbf{Higgott et al.} \cite{higgott} report \textbf{0.817(5)\%} for the CSS surface code under ``standard circuit-level depolarizing noise'' (Sec.~III.3). Two differences push our value lower:
+  \begin{enumerate}
+  \item their resets and measurements flip with probability $2p/3$, ours with $p$ (stronger SPAM noise lowers the threshold);
+  \item they extrapolate with the critical-exponent method over larger lattices, while we quote raw small-$d$ crossings. Ours drift upward with $d$ (0.63$\to$0.76\%), towards their value.
+  \end{enumerate}
+\item \textbf{Huang, Newman, Brown} \cite{hnb} give 0.72\% for weighted MWPM on the toric code (periodic boundaries, prep/measurement flips $2p/3$), the same range.
+\end{itemize}
+\emph{Verdict:} our MWPM baseline is where it should be.
+
+\subsection{Weighted union-find vs MWPM}
+\begin{itemize}
+\item \textbf{Higgott et al.} \cite{higgott} (same tool chain: stim detector error models) find ``very little difference'': weighted UF 0.795(1)\% vs MWPM 0.817(5)\%.
+\item \textbf{Expected ratio.} With the usual below-threshold ansatz $p_L\propto(p/p_\text{th})^{(d+1)/2}$, that threshold gap gives an LER ratio $(0.817/0.795)^{(d+1)/2}$, i.e.\ 1.06, 1.09, 1.11 for $d=3,5,7$.
+\item \textbf{Ours.} Our measured ratios (M2, $p=0.3$--$1.2\%$, $\pm8\%$ per point) average 1.01, 1.10, 1.06: consistent.
+\item \textbf{Larger gaps elsewhere.} Huang, Newman, Brown \cite{hnb} (0.62\% vs 0.72\%, toric code) and Tan et al.\ \cite{tan} (0.55\% vs 0.70\%) report larger gaps. Their UF implementations differ: \cite{hnb} truncate weights to a finite precision, and we did not check which UF variant \cite{tan} use. Our UF grows with exact (float) weights, which is closest in spirit to \cite{higgott}.
+\end{itemize}
+\emph{Verdict:} our UF accuracy is plausible. It sits at the good end of the published range, so a hidden bug that makes it \emph{too} good would be worth suspecting. The single-fault, cycle-peeling and double-rate growth tests (Sec.~\ref{sec:code}, \texttt{tests/test\_m2\_unionfind.py}) argue against that.
+
+\subsection{Correlated matching and BP-based decoders}
+\paragraph{Correlated matching.} PyMatching's correlated mode (v2.3) runs sparse blossom twice and reweights edges correlated with the first-pass solution \cite{pymatching}. It cites Fowler's correlated matching \cite{fowler13}. Fowler measures the ratio of $d=3$ to $d=5$ logical error rates (Sec.~II, Figs.~8--9): about 95 vs 188 at $p=10^{-4}$ and 60 vs 112 at $p=2\times10^{-4}$, ``an approximate factor of 2 improvement''. We compute the same quantity, $\Lambda_{3\to5}=p_L(d{=}3)/p_L(d{=}5)$, from our M5 data:
+\begin{center}\small\TabLambda\end{center}
+\begin{itemize}
+\item \textbf{The gain grows as $p$ decreases.} The improvement factor rises 1.24$\to$1.33$\to$1.46 as $p$ goes from 0.7\% to 0.3\%, towards Fowler's $\approx2$ at $p\sim10^{-4}$. Close to threshold, fewer error configurations are ``fixable'' by correlations, so a smaller gain there is expected.
+\item \textbf{Not directly comparable.} Fowler's noise model (Autotune, balanced depolarizing) is not identical to ours, so only the trend is compared.
+\end{itemize}
+
+\paragraph{BP+OSD.}
+\begin{itemize}
+\item \textbf{No direct reference value.} We did not find a published head-to-head of BP+OSD and MWPM thresholds for the CSS surface code under this circuit noise.
+\item \textbf{Closest published decoder.} The closest is belief-matching (BP marginals reweighting a matching graph), with threshold 0.940(3)\% vs 0.817(5)\% for MWPM \cite{higgott}. With the same ansatz this predicts an LER reduction of $(0.817/0.940)^{3}\approx0.66$ at $d=5$. Our BP+OSD gives 0.0098 vs 0.0144 ($\approx0.68$) on memory, $d=5$, $p=0.5\%$, which is similar but uses a different decoder.
+\item \textbf{Convergence.} Higgott et al.\ note that BP ``by itself, often fails to converge to a valid solution''. We saw the related failure mode of min-sum BP converging to a valid but wrong codeword (\texttt{RESULTS.md}, ``Issues found along the way'').
+\item \textbf{Running time.} stimbposd states that BP+OSD's running time is cubic in the size of the detector error model \cite{stimbposd}. Ours grows by 72$\times$ from the $d=5$ memory DEM (120 detectors) to the $d=5$ merge DEM (744 detectors). That growth is super-quadratic in size, but below cubic because OSD runs only when BP fails.
+\end{itemize}
+
+\subsection{Decoding speed}
+Sparse blossom (PyMatching~2) decodes $d=17$ surface-code circuits at $p=0.1\%$ in under 1\,$\mu$s per round on one core \cite{sparseblossom}. Our single-thread MWPM times are 1.5\,$\mu$s per shot at $d=5$, $p=0.5\%$ (5 rounds) and 2.6\,$\mu$s at $d=7$, $p=0.3\%$ (7 rounds). That is 0.3--0.4\,$\mu$s per round at smaller $d$ but higher $p$: the same order of magnitude. Our union-find is pure Python and two orders of magnitude slower. Its almost-linear complexity \cite{dn,hnb} is not visible at these sizes.
+
+\subsection{Sliding-window decoding}
+\begin{itemize}
+\item \textbf{Origin.} The idea goes back to the ``overlapping recovery'' of Dennis et al.\ \cite{dklp}.
+\item \textbf{Skoric et al.} \cite{skoric} state that ``it suffices to make the buffer region of the same size $n_\text{buf}=d$''. They validate $n_\text{buf}=n_\text{com}=d$ numerically, with no noticeable loss (phenomenological noise, memory).
+\item \textbf{Tan et al.} \cite{tan} find that ``the corrections found in the core become more reliable with larger buffer region'' (their Fig.~S9: $d=9$, $p=0.5\%$, buffers 3 and 5). Their sandwich-decoder threshold (0.68\%) is barely below batch decoding (0.70\%).
+\item \textbf{Ours.} On the merge, $(w,c)=(2d,d)$, i.e.\ $n_\text{buf}=n_\text{com}=d$, is indistinguishable from the full graph. Shrinking the buffer below $\sim d/2$ costs up to 2.8$\times$ at $d=5$; $c=w$ (no buffer) costs 1.7$\times$ relative to $c=w/2$ (M4).
+\item \textbf{Scope.} Both papers name window decoding of \emph{lattice surgery} as an extension: spatial windows may be needed while the merged patch is large. Ours is a temporal window through a small merge, a case where no spatial windowing is needed.
+\end{itemize}
+
+\subsection{The ZZ merge itself}
+\paragraph{Protocol.} Lattice surgery was introduced by Horsman et al.\ \cite{horsman}.
+\begin{itemize}
+\item \textbf{Litinski} \cite{litinski} (Appendix~A, Fig.~40a): ``The measurement outcome is the product of the newly introduced ZZ stabilizers'', and ``this measurement is repeated for $d$ code cycles''. This is exactly our \texttt{ZZ\_merge} observable and our $d$ merge rounds.
+\item \textbf{Chamberland \& Campbell} \cite{cc} make the same construction the basis of a full circuit-level analysis. They decode MWPM over the whole syndrome history and merge all time-like (past/future) and space-like boundaries into one boundary vertex (Sec.~III.A--B). That is our full-graph decoding graph, in which the time-like boundary of the seam checks carries \texttt{ZZ\_merge} (Sec.~\ref{sec:matchgraph}).
+\end{itemize}
+
+\paragraph{An independent reference circuit.} Crumble ships an example \emph{Surface Code / Standard / Surgery (MZZ) / 7x3x5} by stim's author \cite{crumble}. \texttt{compare\_references.py} extracts it from our Crumble pages, converts it to a stim circuit, and compares it with ours (\emph{generated}). The rows ``rounds before/after'', ``X-check ancillas'' and ``ZZ observable records'' were read off the decoded circuit.
+\begin{center}\small\TabCrumbleCompare\captionof{table}{Crumble's reference ZZ-merge circuit vs ours ($d=3$).}\label{tab:crumblecmp}\end{center}
+Every merge-specific choice agrees:
+\begin{itemize}
+\item seam data prepared in $|{+}\rangle$ when the merge starts and measured in $X$ at the split;
+\item four new seam \Zc{} checks;
+\item $d=3$ merged rounds;
+\item the same three observables, all deterministic without noise;
+\item circuit distance 3.
+\end{itemize}
+The differences do not change the physics:
+\begin{itemize}
+\item one round before and after the merge instead of $d$, hence 88 vs 152 detectors;
+\item \Xc{} ancillas prepared and measured directly in $X$ instead of using \texttt{H};
+\item their \texttt{ZZ} observable also includes four pre-existing \Zc{}-check outcomes. These are stabilizers, deterministic on $|00\rangle$, so they only change which representative of $Z_AZ_B$ is read out.
+\end{itemize}
+
+\paragraph{Time-like failures.} Chamberland \& Campbell identify time-like failures as ``an odd number of measurement errors'' during the merge (and data errors along the patch boundaries before it). They find ``exponential suppression in purely timelike error probabilities as a function of $d_m$'', the number of merge rounds (Sec.~III.D, Fig.~9). In our Z-basis merge, a failure of \texttt{ZZ\_merge} \emph{alone} is exactly such a time-like failure. From the M4 data (full-graph MWPM, $p=0.5\%$, $d_m=d$, \emph{generated}):
+\begin{center}\small\TabTimelike\end{center}
+\begin{itemize}
+\item \textbf{Time-like:} halved from $d=3$ to $d=5$, as predicted.
+\item \textbf{Space-like} (``before'' and ``after''): suppressed only 1.1--1.2$\times$. That matches the memory experiment at the same $p$, where MWPM's $\Lambda_{3\to5}=1.15$ (Table above), since $p=0.5\%$ is close to the memory threshold.
+\item \textbf{No numerical comparison.} Their fitted formulas use a biased noise model ($\eta=100$) and a different (twist-free, temporally encoded) protocol, so we compare only the scaling.
+\end{itemize}
+
+\paragraph{Other tools.} tqec \cite{tqec} generates lattice-surgery circuits, e.g.\ a logical CNOT, from block graphs and evaluates them with stim and sinter. That is the same tool chain, for a larger gadget. We did not use it (see \texttt{STATUS.md}), so there is no number to compare. It is the natural next cross-check: build tqec's ZZ-merge block and compare its logical error rate with ours at equal $d$ and $p$.
+
+\subsection{Verdict}
+Every quantity that has a published counterpart agrees within the differences in setup:
+\begin{itemize}
+\item MWPM threshold, union-find/MWPM gap, correlated-matching gain and its $p$-dependence;
+\item BP-based improvement and BP convergence problems, MWPM speed;
+\item window buffer requirement, merge construction, time-like suppression.
+\end{itemize}
+Nothing we measured contradicts the literature. Two points deserve the caveats above:
+\begin{itemize}
+\item our UF is at the favourable end of the published UF/MWPM range;
+\item our BP+OSD comparison is with a different BP-based decoder (belief-matching).
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+\bibitem{stim} C.~Gidney, ``Stim: a fast stabilizer circuit simulator'', Quantum \textbf{5}, 497 (2021), arXiv:2103.02202.
+\bibitem{crumble} Crumble, stim's in-browser circuit editor (part of \url{https://github.com/quantumlib/Stim}); example ``Surgery (MZZ) 7x3x5'' embedded in every Crumble page, e.g.\ \texttt{figures/diagrams/*\_crumble.html}.
+\bibitem{sparseblossom} O.~Higgott, C.~Gidney, ``Sparse Blossom: correcting a million errors per core second with minimum-weight matching'', Quantum \textbf{9}, 1600 (2025), arXiv:2303.15933.
+\bibitem{pymatching} PyMatching README, correlated matching (v2.3), \url{https://github.com/oscarhiggott/PyMatching}.
+\bibitem{fowler12} A.~G.~Fowler, M.~Mariantoni, J.~M.~Martinis, A.~N.~Cleland, ``Surface codes: Towards practical large-scale quantum computation'', Phys.\ Rev.\ A \textbf{86}, 032324 (2012), arXiv:1208.0928.
+\bibitem{fowler13} A.~G.~Fowler, ``Optimal complexity correction of correlated errors in the surface code'', arXiv:1310.0863 (2013).
+\bibitem{pf} A.~Paler, A.~G.~Fowler, ``Pipelined correlated minimum weight perfect matching of the surface code'', Quantum \textbf{7}, 1205 (2023), arXiv:2205.09828.
+\bibitem{higgott} O.~Higgott, T.~C.~Bohdanowicz, A.~Kubica, S.~T.~Flammia, E.~T.~Campbell, ``Improved decoding of circuit noise and fragile boundaries of tailored surface codes'', Phys.\ Rev.\ X \textbf{13}, 031007 (2023), arXiv:2203.04948.
+\bibitem{dn} N.~Delfosse, N.~H.~Nickerson, ``Almost-linear time decoding algorithm for topological codes'', Quantum \textbf{5}, 595 (2021), arXiv:1709.06218.
+\bibitem{hnb} S.~Huang, M.~Newman, K.~R.~Brown, ``Fault-tolerant weighted union-find decoding on the toric code'', Phys.\ Rev.\ A \textbf{102}, 012419 (2020), arXiv:2004.04693.
+\bibitem{roffe} J.~Roffe, D.~R.~White, S.~Burton, E.~T.~Campbell, ``Decoding across the quantum low-density parity-check code landscape'', Phys.\ Rev.\ Research \textbf{2}, 043423 (2020), arXiv:2005.07016 (the \texttt{ldpc} package used here).
+\bibitem{stimbposd} O.~Higgott, \texttt{stimbposd}: BP+OSD for stim circuits, \url{https://github.com/oscarhiggott/stimbposd}.
+\bibitem{dklp} E.~Dennis, A.~Kitaev, A.~Landahl, J.~Preskill, ``Topological quantum memory'', J.\ Math.\ Phys.\ \textbf{43}, 4452 (2002), arXiv:quant-ph/0110143.
+\bibitem{skoric} L.~Skoric, D.~E.~Browne, K.~M.~Barnes, N.~I.~Gillespie, E.~T.~Campbell, ``Parallel window decoding enables scalable fault tolerant quantum computation'', Nat.\ Commun.\ \textbf{14}, 7040 (2023), arXiv:2209.08552.
+\bibitem{tan} X.~Tan, F.~Zhang, R.~Chao, Y.~Shi, J.~Chen, ``Scalable surface code decoders with parallelization in time'', arXiv:2209.09219 (2022).
+\bibitem{horsman} C.~Horsman, A.~G.~Fowler, S.~Devitt, R.~Van Meter, ``Surface code quantum computing by lattice surgery'', New J.\ Phys.\ \textbf{14}, 123011 (2012), arXiv:1111.4022.
+\bibitem{litinski} D.~Litinski, ``A Game of Surface Codes: Large-Scale Quantum Computing with Lattice Surgery'', Quantum \textbf{3}, 128 (2019), arXiv:1808.02892.
+\bibitem{cc} C.~Chamberland, E.~T.~Campbell, ``Universal quantum computing with twist-free and temporally encoded lattice surgery'', arXiv:2109.02746 (2021).
+\bibitem{tqec} tqec, topological QEC design automation, \url{https://github.com/tqec/tqec}; logical CNOT gallery \url{https://tqec.github.io/tqec/gallery/cnot.html}.
+\end{thebibliography}
 
 %======================================================================
 \section{From code to diagram: where each component comes from}\label{sec:code}

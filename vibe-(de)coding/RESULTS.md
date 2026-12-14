@@ -192,6 +192,21 @@ The union-find decoder also runs on the merge graph, which is graphlike after de
 - **Own union-find ≈ MWPM** everywhere, within error bars. That is the expected quality for weighted UF.
 - **Windowing is free here.** The (2d, d) window matches full-graph MWPM, at about 2× the cost of a single full-graph call.
 
+## Comparison with published work
+
+The detailed comparison, with quotes, section pointers and full references, is the chapter "Comparison with the literature" of [figures/diagrams/explanation/diagrams_explained.pdf](figures/diagrams/explanation/diagrams_explained.pdf). In short:
+
+| quantity | published | here | verdict |
+|---|---|---|---|
+| MWPM threshold, rotated memory | 0.70% (uniform circuit noise, Tan et al. arXiv:2209.09219); 0.817% (reset/measurement flips 2p/3, Higgott et al. PRX 13, 031007) | crossings 0.63–0.76% | consistent |
+| weighted UF vs MWPM | 0.795% vs 0.817% threshold (Higgott et al.), i.e. an expected LER ratio of ≈1.06–1.11 at d=3–7 | mean LER ratio 1.01 / 1.10 / 1.06 | consistent |
+| correlated matching | Λ(3→5) improved ≈2× at p≈1e-4 (Fowler arXiv:1310.0863) | 1.24× → 1.46× as p goes 0.7% → 0.3% | consistent trend |
+| BP-based decoding | belief-matching 0.94% vs 0.82%, which predicts ≈0.66× LER at d=5 | BP+OSD 0.68× (memory, d=5, p=0.5%) | consistent (different BP decoder) |
+| MWPM speed | < 1 µs/round, d=17, p=0.1% (sparse blossom, Quantum 9, 1600) | 0.3–0.4 µs/round | consistent |
+| sliding window | n_buf = n_com = d: no loss (Skoric et al. Nat. Commun. 14, 7040) | (2d, d): no loss; small buffers up to 2.8× worse | consistent |
+| ZZ merge | outcome = product of new ZZ stabilizers over d cycles (Litinski, Quantum 3, 128); Crumble's "Surgery (MZZ)" reference circuit | same construction, checked structurally | consistent |
+| time-like failures | exponentially suppressed in merge rounds d_m (Chamberland & Campbell arXiv:2109.02746) | ZZ-only failures 1.25% → 0.62% for d=3→5 | consistent |
+
 ## Issues found along the way
 
 - **BP+OSD min-sum failures.** With min-sum BP (scaling 0.625), BP converged to a valid but wrong weight-5 solution on about 0.7% of single faults of the d = 3 merge DEM. Because BP had converged, OSD never ran. Product-sum BP has no such failures in 1000 sampled faults, so it is the default. The acceptance test was not relaxed.

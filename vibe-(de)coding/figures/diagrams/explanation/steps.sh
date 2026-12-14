@@ -33,6 +33,9 @@ echo "== 4. audit every claim against code, circuits and diagram files; extract 
 #    Exits non-zero (and stops this script) if any check fails.
 $RUN python scripts/audit_explanation.py
 
+echo "== 4b. literature comparison inputs (Crumble MZZ reference circuit, time-like failures, Lambda) -> generated_literature.tex"
+$RUN python scripts/compare_references.py > /dev/null
+
 echo "== 5. render SVGs to PNG for the PDF -> img/*.png (cairosvg is not in the project image: throwaway container)"
 mkdir -p "$HERE/img"
 docker run --rm -v "$PROJ":/w python:3.12-slim sh -c \
