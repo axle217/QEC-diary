@@ -1,5 +1,5 @@
 RUN = docker compose run --rm dev
-.PHONY: build test m0 m1 m2 m3 m4 m5 diagrams
+.PHONY: build test report m0 m1 m2 m3 m4 m5 diagrams
 build:
 	docker compose build
 test:
@@ -18,3 +18,6 @@ m5:
 	$(RUN) python scripts/m5_compare.py
 diagrams:
 	$(RUN) python scripts/m3_diagrams.py
+report:
+	mkdir -p logs
+	$(RUN) pytest -o addopts="" -p no:cacheprovider -v -s > logs/test_printout.txt 2>&1; tail -1 logs/test_printout.txt
