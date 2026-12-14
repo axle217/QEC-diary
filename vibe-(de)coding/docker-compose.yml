@@ -2,7 +2,6 @@ services:
   dev:
     build: .
     image: qecdec-dev:latest
-    user: "${UID:-1000}:${GID:-1000}"
     volumes:
       - .:/work
     working_dir: /work
