@@ -1,5 +1,5 @@
 RUN = docker compose run --rm dev
-.PHONY: build test m0 m1 m2 m3 m4 m5
+.PHONY: build test m0 m1 m2 m3 m4 m5 diagrams
 build:
 	docker compose build
 test:
@@ -16,3 +16,5 @@ m4:
 	$(RUN) python scripts/m4_window.py
 m5:
 	$(RUN) python scripts/m5_compare.py
+diagrams:
+	$(RUN) python scripts/m3_diagrams.py

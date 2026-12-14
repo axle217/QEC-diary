@@ -43,10 +43,18 @@ Monte Carlo uses 16 worker processes (`num_workers=16` in the scripts). Change i
 | `make m1` | ~5 s | `figures/m1_threshold.png`, `m1_stats.csv` |
 | `make m2` | ~20 s | `figures/m2_uf_vs_pm.png`, `m2_stats.csv`, `m2_timing.csv` |
 | `make m3` | ~3 s | `figures/m3_layout.png`, `circuits/*.stim` |
+| `make diagrams` | ~5 s | `figures/diagrams/`: stim diagrams of `circuits/*.stim` (below) |
 | `make m4` | ~15 s | `figures/m4_window.png`, `m4_window_stats.csv`, `m4_merge_stats.csv` |
 | `make m5` | ~20 min (BP+OSD dominates) | `figures/m5_compare.png`, `m5_stats.csv`, `m5_summary.md` |
 
 `make test` runs all tests. Sinter resume files go to `logs/` (gitignored). Delete them to force fresh sampling.
+
+### Circuit diagrams (`figures/diagrams/`, stim's built-in renderers)
+
+- `*_matchgraph3d.html`: the 3D space-time decoding graph, with time as the vertical axis. The seam nodes appear only during the merge rounds. Open it in a browser.
+- `*_crumble.html`: interactive step-through of the whole circuit in Crumble, stim's circuit editor. Open it in a browser.
+- `*_timeline.svg` (d = 3): gate timeline of the whole experiment.
+- `*_round_{1-separate,2-merge-first,2-merge-last,3-split-first}.svg` (d = 3): one syndrome round per phase. Each shows its gates and the detecting regions active during that round.
 
 ## Noise model
 
